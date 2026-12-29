@@ -247,7 +247,7 @@ function injectBarCss(){
     "#mmbar .mmbar-prog{width:64px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;flex:0 0 auto;cursor:pointer}",
     "#mmbar .mmbar-fill{height:100%;width:0%;background:linear-gradient(90deg,#d9b26a,#f5e6c4);border-radius:2px;pointer-events:none}",
     "#mmbar .mmbar-close{width:26px;height:26px;font-size:13px;color:#ffb4a8;border-color:rgba(255,180,168,.35)}",
-    "body.side-collapsed #mmbar{left:16px}",
+    "@media (min-width:769px){body.side-collapsed #mmbar{left:16px}}",
     "@media (max-width:768px){#mmbar{left:58px;top:8px;max-width:calc(100vw - 74px)}",
     "#mmbar .mmbar-prog{width:40px}",
     "body:not(.side-collapsed) #mmbar{display:none}}"
@@ -260,7 +260,7 @@ function buildBar(){
   barEl.id = "mmbar";
   barEl.innerHTML =
     '<span class="mmbar-cover" id="mmb-cover" title="回到音乐室"></span>' +
-    '<span class="mmbar-info" id="mmb-info" title="回到音乐室"><span class="mmbar-title"></span><span class="mmbar-sub">音乐室</span></span>' +
+    '<span class="mmbar-info" id="mmb-info" title="回到音乐室"><span class="mmbar-title" id="mmb-title"></span><span class="mmbar-sub" id="mmb-sub">音乐室</span></span>' +
     '<button data-a="prev" title="上一首">⏮</button>' +
     '<button class="mmbar-play" data-a="play" title="播放 / 暂停">▶</button>' +
     '<button data-a="next" title="下一首">⏭</button>' +
