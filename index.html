@@ -41,7 +41,7 @@ header.top h1{
   align-items:center;
   justify-content:center;
   gap:14px;
-  margin:0 0 12px;
+  margin:0;
   font-size:32px;
   letter-spacing:1px;
 }
@@ -273,14 +273,12 @@ section[id]{scroll-margin-top:16px}
 .modal-btns button{background:linear-gradient(90deg,#7c6cf0,#5b4fd6);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
 .modal-btns button.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--panel-border)}
 </style>
-<link rel="stylesheet" href="sidebar-layout.css?v=20261229-card">
+<link rel="stylesheet" href="sidebar-layout.css?v=20261229-menu">
 </head>
 <body>
 <div class="side-mask" id="side-mask" onclick="toggleSide(false)"></div>
 <nav class="side" id="side">
-  <div class="side-head">
-    <button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏">☰</button>
-  </div>
+  <div class="side-head"><div class="side-title"><span class="cyl"></span>MementoMori 数据</div><button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏" aria-label="收起侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button></div>
   <a class="side-link" href="index.html#sec-usage">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
   <a class="side-link" href="index.html#sec-overview">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
   <a class="side-link" href="index.html#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
@@ -312,17 +310,11 @@ section[id]{scroll-margin-top:16px}
     <p class="side-card-group">mmtm群:794670182</p>
   </section>
 </nav>
-<button class="side-open" id="side-open" onclick="toggleSide()">☰</button>
+<button class="side-open" id="side-open" onclick="toggleSide()" title="展开侧栏" aria-label="展开侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
 
 <div class="wrap">
   <header class="top">
     <h1><img class="logo" src="icon.png" alt="icon"><span class="title-grad">MementoMori 巅峰使用率统计 &amp; 当期卡池表</span></h1>
-    <p class="subtitle" id="page-title">《每日60秒，读懂Mmt》</p>
-    <p>
-      <span class="badge"><span class="dot"></span>数据访问：GitHub（需配置网络环境）</span>
-      <span class="badge" id="fetch-time">当前缓存：—</span>
-      <span class="badge" id="device">💻 desktop 端</span>
-    </p>
   </header>
 
   <div class="toolbar">
@@ -1047,5 +1039,4 @@ async function waitWorkflowDone(token, timeoutMs){
 </script>
 </body>
 </html>
-
 

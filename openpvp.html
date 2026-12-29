@@ -11,7 +11,7 @@
 body{margin:0;min-height:100vh;color:var(--text);font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,rgba(124,108,240,.18),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(217,178,106,.10),transparent 60%),linear-gradient(180deg,#0d0b14 0%,#12101c 55%,#0a0910 100%);background-attachment:fixed}
 .wrap{max-width:1280px;margin:0 auto;padding:36px 20px 60px}
 header.top{text-align:center;padding:34px 20px 24px;border-bottom:1px solid var(--panel-border);margin-bottom:26px}
-header.top h1{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px;font-size:30px;letter-spacing:1px}
+header.top h1{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;font-size:30px;letter-spacing:1px}
 h1 .logo{width:42px;height:42px;border-radius:10px;box-shadow:0 0 18px rgba(217,178,106,.35)}
 h1 .title-grad{background:linear-gradient(90deg,#f5e6c4,#d9b26a 45%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
 header.top .subtitle{margin:0 0 12px;color:var(--muted);font-size:14px}
@@ -350,14 +350,12 @@ body:not(.side-collapsed) .side-open{display:none}
 .prow.sel td.rank{box-shadow:inset 3px 0 0 var(--gold)}
 @media (max-width:1180px){#sec-rank.split{margin-left:0;border-radius:16px;padding-left:12px}.rank-side{display:none !important}}
 </style>
-<link rel="stylesheet" href="sidebar-layout.css?v=20261229-card">
+<link rel="stylesheet" href="sidebar-layout.css?v=20261229-menu">
 </head>
 <body>
 <div class="side-mask" id="side-mask" onclick="toggleSide(false)"></div>
 <nav class="side" id="side">
-  <div class="side-head">
-    <button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏">☰</button>
-  </div>
+  <div class="side-head"><div class="side-title"><span class="cyl"></span>MementoMori 数据</div><button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏" aria-label="收起侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button></div>
   <a class="side-link" href="index.html#sec-usage">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
   <a class="side-link" href="index.html#sec-overview">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
   <a class="side-link" href="index.html#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
@@ -393,17 +391,11 @@ body:not(.side-collapsed) .side-open{display:none}
     <p class="side-card-group">mmtm群:794670182</p>
   </section>
 </nav>
-<button class="side-open" id="side-open" onclick="toggleSide()">☰</button>
+<button class="side-open" id="side-open" onclick="toggleSide()" title="展开侧栏" aria-label="展开侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
 
 <div class="wrap">
   <header class="top">
     <h1><img class="logo" src="icon.png" alt="icon"><span class="title-grad">竞技场与巅峰详情</span></h1>
-    <p class="subtitle">竞技场 Battle League / 巅峰 Legend League · 排名、队伍统计与角色详情（数值 · 技能 · 装备 · 符石）</p>
-    <p>
-      <span class="badge">在线读取 mentemori.icu API</span>
-      <span class="badge" id="upd-time">数据时间：—</span>
-      <span class="badge" id="device">💻 desktop 端</span>
-    </p>
   </header>
 
   <div class="toolbar">
@@ -1114,7 +1106,6 @@ async function load(force){
     lastList = data.data;
     closeCharSide(); /* 榜单变了，内嵌面板收起 */
     lastTs = data.ts;
-    document.getElementById("upd-time").textContent = "数据时间：" + fmtTime(data.ts);
     const note = target.label + " · 共 " + lastList.length + " 名 · 点角色头像看详情" + (fromCache ? "（会话缓存）" : "");
     document.getElementById("res-note").textContent = note;
     renderStats();
@@ -1821,8 +1812,6 @@ async function waitWorkflowDone(token, timeoutMs){
 </script>
 </body>
 </html>
-
-
 
 
 

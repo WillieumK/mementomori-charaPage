@@ -50,7 +50,7 @@ header.top h1{
   align-items:center;
   justify-content:center;
   gap:14px;
-  margin:0 0 12px;
+  margin:0;
   font-size:32px;
   letter-spacing:1px;
 }
@@ -89,6 +89,8 @@ header.top .subtitle{margin:0 auto 12px;color:#cbc5da;font-size:15px;line-height
 .pipeline .pipe-eq,.pipeline .pipe-op{color:var(--gold);font-family:"Cambria Math","Cambria",Georgia,serif;font-weight:700}
 .pipeline .pipe-term{padding:5px 10px;border:1px solid rgba(255,255,255,.11);border-radius:8px;background:rgba(255,255,255,.04)}
 .pipeline .pipe-term.is-hot{border-color:rgba(217,178,106,.34);background:rgba(217,178,106,.08);color:#f1e4c8}
+.damage-pipeline{margin:14px 0 13px;padding:0;overflow:visible}
+.damage-pipeline .pipeline{width:auto;min-width:0;justify-content:flex-start;flex-wrap:wrap;white-space:normal;gap:5px 7px}
 
 .mech-layout{min-width:0}
 .mech-main{width:100%;max-width:880px;margin:0 auto;min-width:0;display:flex;flex-direction:column;gap:22px}
@@ -459,14 +461,12 @@ footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
   *,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}
 }
 </style>
-<link rel="stylesheet" href="sidebar-layout.css?v=20261229-card">
+<link rel="stylesheet" href="sidebar-layout.css?v=20261229-menu">
 </head>
 <body>
 <div class="side-mask" id="side-mask" onclick="toggleSide(false)"></div>
 <nav class="side" id="side">
-  <div class="side-head">
-    <button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏">☰</button>
-  </div>
+  <div class="side-head"><div class="side-title"><span class="cyl"></span>MementoMori 数据</div><button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏" aria-label="收起侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button></div>
   <a class="side-link" href="index.html#sec-usage">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
   <a class="side-link" href="index.html#sec-overview">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
   <a class="side-link" href="index.html#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
@@ -498,30 +498,11 @@ footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
     <p class="side-card-group">mmtm群:794670182</p>
   </section>
 </nav>
-<button class="side-open" id="side-open" onclick="toggleSide()">☰</button>
+<button class="side-open" id="side-open" onclick="toggleSide()" title="展开侧栏" aria-label="展开侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
 
 <div class="wrap">
   <header class="top">
     <h1><img class="logo" src="icon.png" alt="icon"><span class="title-grad">战斗机制与计算式</span></h1>
-    <p class="subtitle">行动顺序、伤害、命中与弱化效果——把每一场战斗拆成可计算的步骤。</p>
-    <div class="hero-links">
-      <a href="https://tamamo.dev/BattleMechanics" target="_blank" rel="noopener">玉dev 原文</a>
-      <span class="sep">/</span>
-      <span>中文重述</span>
-      <span class="sep">/</span>
-      <span>非官方资料</span>
-    </div>
-    <div class="pipeline-scroll">
-      <div class="pipeline" aria-label="伤害的主要乘区">
-        <span class="pipe-head">伤害</span><span class="pipe-eq">=</span>
-        <span class="pipe-term">攻击力</span><span class="pipe-op">×</span>
-        <span class="pipe-term">技能倍率</span><span class="pipe-op">×</span>
-        <span class="pipe-term is-hot">防御后保留比例</span><span class="pipe-op">×</span>
-        <span class="pipe-term is-hot">物理／魔法防御后保留比例</span><span class="pipe-op">×</span>
-        <span class="pipe-term">伤害修正</span><span class="pipe-op">×</span>
-        <span class="pipe-term">暴击倍率</span>
-      </div>
-    </div>
   </header>
 
   <div class="mech-layout">
@@ -594,7 +575,17 @@ footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
           <a class="origin-link" href="https://tamamo.dev/BattleMechanics#bm-damage" target="_blank" rel="noopener">原文 ↗</a>
         </div>
         <p class="lead">把攻击力、技能倍率、两道防御和之后的修正乘在一起，就是一次攻击的基础伤害。</p>
-        <div class="formula main"><span class="hl">伤害</span> = 攻击力 × 技能倍率 × 防御后比例 × 物理／魔法防御后比例 × 造成与受到伤害修正 × 暴击倍率</div>
+        <div class="pipeline-scroll damage-pipeline">
+          <div class="pipeline" aria-label="伤害的主要乘区">
+            <span class="pipe-head">伤害</span><span class="pipe-eq">=</span>
+            <span class="pipe-term">攻击力</span><span class="pipe-op">×</span>
+            <span class="pipe-term">技能倍率</span><span class="pipe-op">×</span>
+            <span class="pipe-term is-hot">防御后保留比例</span><span class="pipe-op">×</span>
+            <span class="pipe-term is-hot">物理／魔法防御后保留比例</span><span class="pipe-op">×</span>
+            <span class="pipe-term">伤害修正</span><span class="pipe-op">×</span>
+            <span class="pipe-term">暴击倍率</span>
+          </div>
+        </div>
         <div class="callout"><strong>取整规则：</strong>计算途中不截断小数，只在最后把结果向下取整一次。</div>
 
         <h3>防御带来的减免</h3>
