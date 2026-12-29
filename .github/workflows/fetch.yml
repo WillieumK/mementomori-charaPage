@@ -207,6 +207,9 @@ jobs:
           pip install msgpack -q
           python3 skill_gen.py
 
+      - name: 生成当前卡池数据(官方源)
+        run: python3 pools_gen.py
+
       - name: 写入缓存时间戳
         run: printf '{"time":"%s"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > data/cache_time.json
       - name: 提交数据更新到 main
