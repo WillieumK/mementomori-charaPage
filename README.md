@@ -33,7 +33,7 @@
 ## 数据更新与部署
 
 - [.github/workflows/fetch.yml](.github/workflows/fetch.yml)：每天北京时间 4 / 10 / 16 / 22 点（UTC 20 / 02 / 08 / 14 点）以及 push 到 `main` 时运行；抓取 Google Sheets 卡池表/使用率表、官方主数据并压缩为 `data/` 下的 JSON，运行 [skill_gen.py](skill_gen.py) 与 [pools_gen.py](pools_gen.py)，提交数据缓存并部署到 GitHub Pages。
-- 首页“MMT 卡池 · 最新总览”中的新角色 / 新复刻 / 新星辰使用 [data/current_pools.json](data/current_pools.json)，其后的“当前卡池秘仪”使用 [data/current_collections.json](data/current_collections.json)（均由 [pools_gen.py](pools_gen.py) 从官方 MasterData 生成）；秘仪表按“每个角色 × 每条秘仪”一行展示，第一个头像固定为当前卡池角色，其余头像为解锁该秘仪所需角色。页面显示的角色名以卡-0 表格为准。
+- 首页“MMT 卡池 · 最新总览”中的新角色 / 新复刻 / 新星辰使用 [data/current_pools.json](data/current_pools.json)，其后的“当前卡池秘仪”使用 [data/current_collections.json](data/current_collections.json)（均由 [pools_gen.py](pools_gen.py) 从官方 MasterData 生成）；秘仪表第一列显示秘仪名，按“每个角色 × 每条秘仪”一行展示，第一个头像固定为当前卡池角色，其余头像为解锁该秘仪所需角色。页面显示的角色名以卡-0 表格为准。
 - [.github/workflows/music.yml](.github/workflows/music.yml)：每 6 小时更新一次曲库，写入 [data/music.json](data/music.json)。
 - 页面部署在 `gh-pages` 分支；`.nojekyll` 用于关闭 Jekyll 处理。
 - 旧预览截图已清理；后续如需本地预览，可重新生成到 `previews/`（已在 `.gitignore` 中忽略，不上传 GitHub）。
