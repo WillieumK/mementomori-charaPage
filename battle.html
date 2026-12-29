@@ -90,30 +90,7 @@ header.top .subtitle{margin:0 auto 12px;color:#cbc5da;font-size:15px;line-height
 .pipeline .pipe-term{padding:5px 10px;border:1px solid rgba(255,255,255,.11);border-radius:8px;background:rgba(255,255,255,.04)}
 .pipeline .pipe-term.is-hot{border-color:rgba(217,178,106,.34);background:rgba(217,178,106,.08);color:#f1e4c8}
 
-.mech-layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:24px;align-items:start}
-.local-toc{
-  position:sticky;
-  top:20px;
-  padding:15px 11px 12px;
-  border:1px solid var(--panel-border);
-  border-radius:14px;
-  background:rgba(18,15,30,.86);
-  box-shadow:0 10px 28px rgba(0,0,0,.2);
-}
-.toc-title{margin:0 8px 8px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.6px}
-.local-toc a{
-  display:block;
-  padding:8px 10px;
-  margin:2px 0;
-  color:#c9c3d9;
-  text-decoration:none;
-  font-size:14px;
-  line-height:1.45;
-  border-left:2px solid transparent;
-  border-radius:6px 9px 9px 6px;
-}
-.local-toc a:hover{color:#fff;background:rgba(124,108,240,.14)}
-.local-toc a.active{color:#fff;background:linear-gradient(90deg,rgba(124,108,240,.30),rgba(124,108,240,.06));border-left-color:var(--gold);font-weight:600}
+.mech-layout{min-width:0}
 .mech-main{min-width:0;display:flex;flex-direction:column;gap:22px}
 
 section.card{
@@ -284,7 +261,7 @@ section.card h2::before{
 .calc-field select{padding-right:28px}
 .calc-field input:hover,.calc-field select:hover,.field-grid input:hover{border-color:rgba(217,178,106,.45)}
 .calc-field input:focus-visible,.calc-field select:focus-visible,.field-grid input:focus-visible,
-.calc-button:focus-visible,.origin-link:focus-visible,.local-toc a:focus-visible,.hero-links a:focus-visible{
+.calc-button:focus-visible,.origin-link:focus-visible,.hero-links a:focus-visible{
   outline:2px solid #e9c781;
   outline-offset:2px;
 }
@@ -402,6 +379,22 @@ section.card h2::before{
 .side .side-link.active{background:linear-gradient(90deg,#3f7fd6,#2b5fb5);color:#fff;font-weight:600}
 .side .side-link .sub{display:block;font-size:11px;color:#fff;margin-top:2px}
 .side .side-link .side-ico{width:20px;height:20px;border-radius:4px;vertical-align:-4px;margin-right:6px}
+.side-battle-group{margin-bottom:8px}
+.side-battle-group>.side-link{margin-bottom:0}
+.side .side-submenu{margin-top:6px}
+.side .side-submenu summary{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 16px;color:#c9c3d9;font-size:12.5px;font-weight:600;line-height:1.5;list-style:none;cursor:pointer;user-select:none;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.065);border-radius:10px}
+.side .side-submenu summary::-webkit-details-marker{display:none}
+.side .side-submenu summary::after{content:"›";margin-left:auto;color:var(--gold);font-size:20px;line-height:1;font-weight:400;transform:translateY(-1px);transition:transform .2s ease}
+.side .side-submenu[open] summary::after{transform:rotate(90deg)}
+.side .side-submenu summary:hover{background:rgba(140,195,255,.10);color:#fff}
+.side .side-submenu-links{display:grid;gap:2px;margin:6px 0 0 15px;padding:4px 0 4px 11px;border-left:1px solid rgba(217,178,106,.25)}
+.side .side-submenu-links a{display:flex;align-items:center;gap:8px;padding:7px 9px;color:#bdb5d2;font-size:13px;line-height:1.45;text-decoration:none;border-radius:8px}
+.side .side-submenu-links a::before{content:"";width:5px;height:5px;flex:0 0 auto;border-radius:50%;background:#6e6683}
+.side .side-submenu-links a:hover{color:#fff;background:rgba(140,195,255,.10)}
+.side .side-submenu-links a:hover::before{background:#c4b8df}
+.side .side-submenu-links a.active{color:#fff;font-weight:600;background:linear-gradient(90deg,rgba(124,108,240,.32),rgba(124,108,240,.06))}
+.side .side-submenu-links a.active::before{background:var(--gold);box-shadow:0 0 0 3px rgba(217,178,106,.12)}
+.side .side-submenu summary:focus-visible,.side .side-submenu-links a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .side-open{position:fixed;left:10px;top:10px;z-index:90;width:40px;height:40px;border-radius:10px;border:1px solid var(--panel-border);background:rgba(20,17,32,.9);color:var(--gold);font-size:18px;cursor:pointer}
 body.side-collapsed .side-open{display:flex;align-items:center;justify-content:center}
 body:not(.side-collapsed) .side-open{display:none}
@@ -417,13 +410,6 @@ footer a{color:#b9aadd;text-decoration:none;border-bottom:1px solid rgba(185,170
 footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
 .foot-note{max-width:820px;margin:0 auto 6px}
 
-@media (max-width:1180px){
-  .mech-layout{display:block}
-  .local-toc{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:9px 10px;margin-bottom:16px}
-  .toc-title{margin:0 6px 0 2px}
-  .local-toc a{margin:0;padding:5px 10px;font-size:13px;border-left:0;border:1px solid transparent;border-radius:999px}
-  .local-toc a.active{border-color:rgba(217,178,106,.35);background:rgba(124,108,240,.2)}
-}
 @media (max-width:900px){
   .speed-result-grid{grid-template-columns:1fr;gap:16px}
   .speed-matrix-wrap{width:100%;max-width:350px;margin:0 auto}
@@ -446,8 +432,6 @@ footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
   .card p.lead{font-size:14px}
   .formula{padding:10px 12px;font-size:14px}
   .formula.main{font-size:14.5px}
-  .local-toc{padding:8px}
-  .local-toc a{padding:5px 9px;font-size:12.5px}
   .calc-panel{padding:14px 12px 16px;border-radius:14px}
   .calc-head h3{font-size:15px}
   .calc-meta{font-size:10.5px}
@@ -492,7 +476,20 @@ footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
   <a class="side-link" href="monsters.html">怪物数值查询<span class="sub">主线 Quest / 塔 Tower</span></a>
   <a class="side-link" href="openpvp.html">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
   <a class="side-link" href="skill.html">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
-  <a class="side-link active" href="battle.html" aria-current="page">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></a>
+  <div class="side-battle-group">
+    <a class="side-link active" href="battle.html" aria-current="page">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></a>
+    <details class="side-submenu" open>
+      <summary>本页目录</summary>
+      <div class="side-submenu-links">
+        <a href="#bm-order" class="active">行动顺序</a>
+        <a href="#bm-damage">伤害</a>
+        <a href="#bm-hit">命中与暴击</a>
+        <a href="#bm-debuff">弱化效果的赋予</a>
+        <a href="#bm-target">随机攻击的选中倾向</a>
+        <a href="#bm-constants">各等级常数</a>
+      </div>
+    </details>
+  </div>
   <div class="side-split">
     <a class="side-link" href="art.html" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室<span class="sub">完整播放器页</span></a>
     <button type="button" class="side-link side-quick" onclick="MMPlayer.startFirst()" title="在当前页打开迷你播放器，播放第一首">▶ 快速播放<span class="sub">顶栏小播放器</span></button>
@@ -525,16 +522,6 @@ footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
   </header>
 
   <div class="mech-layout">
-    <aside class="local-toc" aria-label="本页目录">
-      <div class="toc-title">本页目录</div>
-      <a href="#bm-order" class="active">行动顺序</a>
-      <a href="#bm-damage">伤害</a>
-      <a href="#bm-hit">命中与暴击</a>
-      <a href="#bm-debuff">弱化效果的赋予</a>
-      <a href="#bm-target">随机攻击的选中倾向</a>
-      <a href="#bm-constants">各等级常数</a>
-    </aside>
-
     <main class="mech-main">
       <section class="card" id="bm-order">
         <div class="sec-head">
@@ -1028,7 +1015,7 @@ document.addEventListener("keydown", event => {
 });
 
 (function initLocalToc(){
-  const links = Array.from(document.querySelectorAll(".local-toc a"));
+  const links = Array.from(document.querySelectorAll(".side-submenu-links a"));
   const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
   if (!links.length || !sections.length) return;
   let scheduled = false;
@@ -1051,6 +1038,11 @@ document.addEventListener("keydown", event => {
   }
   window.addEventListener("scroll", request, { passive: true });
   window.addEventListener("resize", request);
+  for (const link of links) {
+    link.addEventListener("click", () => {
+      if (window.matchMedia("(max-width: 768px)").matches) toggleSide(false);
+    });
+  }
   apply();
 })();
 
