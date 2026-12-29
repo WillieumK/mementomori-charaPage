@@ -22,9 +22,11 @@
   body:not(.side-collapsed) .wrap{flex:1 1 0;min-width:0;max-width:none;margin:0}
 }
 
-/* Bottom profile card: Bilibili avatar and QQ group, shared by every page. */
-.side .side-head{justify-content:flex-end;margin:0 0 10px}
+/* Shared sidebar controls and bottom profile card. */
+.side-close,.side-open{align-items:center;justify-content:center}
 .side .side-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.menu-bars{display:flex;flex-direction:column;justify-content:center;gap:4px;width:18px;height:14px}
+.menu-bars>span{display:block;width:100%;height:2px;border-radius:2px;background:currentColor}
 .side-card{display:flex;flex-direction:column;align-items:center;width:100%;max-width:300px;margin:18px auto 4px;padding:12px 12px 11px;color:#2c2238;background:linear-gradient(180deg,#fcfbff,#f3eff9);border:1px solid rgba(255,255,255,.8);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.26)}
 .side-card-title{margin:0 0 8px;color:#2b2038;font-size:18px;font-weight:700;line-height:1.3;letter-spacing:.3px;text-align:center}
 .side-card-photo{display:block;width:100%;aspect-ratio:16/9;margin:0;overflow:hidden;border:1px solid rgba(54,36,81,.13);border-radius:9px;background:#e7e0ef;text-decoration:none;outline:none}
@@ -39,4 +41,8 @@
 
 @media (max-width:768px){
   .side{width:min(345px,88vw)}
+}
+@media (max-width:360px){
+  .side .side-title{font-size:16px;letter-spacing:.2px;padding:10px 8px}
+  .side .side-title .cyl{width:16px;height:16px;margin-right:4px}
 }
