@@ -219,15 +219,17 @@ html[data-theme] .progitem b{color:var(--warm)}
 html[data-theme] .progitem i{color:var(--muted)}
 html[data-theme] .eqgrid .eqslot{border-bottom-color:var(--line-soft)}
 html[data-theme] .eqiconbox{background:var(--surface-2)}
-/* 深色主题：装备边框仍用脚本原色，外圈补一层浅色细线，避免深色边框融入背景 */
-html[data-theme="grove"] .eqiconbox.r-D,
-html[data-theme="grove"] .eqiconbox.r-C,
-html[data-theme="grove"] .eqiconbox.r-B,
-html[data-theme="grove"] .eqiconbox.r-A,
-html[data-theme="grove"] .eqiconbox.r-S,
-html[data-theme="grove"] .eqiconbox.r-SSR,
-html[data-theme="grove"] .eqiconbox.r-UR,
-html[data-theme="grove"] .eqiconbox.r-LR{box-shadow:0 0 0 1px rgba(235,243,231,.30)}
+/* 深色主题：边框改用与稀有度文字一致的提亮同色系，避免脚本原始深色在暗底看不清；浅色主题仍用脚本原色 */
+html[data-theme="grove"] .eqiconbox.r-D{--eq-rarity:#e0a43c}
+html[data-theme="grove"] .eqiconbox.r-C{--eq-rarity:#b4bcc4}
+html[data-theme="grove"] .eqiconbox.r-B{--eq-rarity:#d6cc46}
+html[data-theme="grove"] .eqiconbox.r-A{--eq-rarity:#b785ff}
+html[data-theme="grove"] .eqiconbox.r-S{--eq-rarity:#ff7373}
+html[data-theme="grove"] .eqiconbox.r-R{--eq-rarity:#d6d9df}
+html[data-theme="grove"] .eqiconbox.r-SR{--eq-rarity:#e6d24a}
+html[data-theme="grove"] .eqiconbox.r-SSR{--eq-rarity:#b88aff}
+html[data-theme="grove"] .eqiconbox.r-UR{--eq-rarity:#ff6b6b}
+html[data-theme="grove"] .eqiconbox.r-LR{--eq-rarity:#9aa3ad}
 html[data-theme] .eqiconbox .eqfb i{color:var(--text)}
 html[data-theme] .sectrow .st{background:var(--surface-2);border-color:var(--line-soft)}
 html[data-theme] .sectrow .st-lg{color:var(--warm);border-color:var(--warm-border);background:var(--warm-soft)}
