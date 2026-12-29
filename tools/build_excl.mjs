@@ -13,7 +13,7 @@ if (!MASTER || !OUTDIR) { console.error("用法: node build_excl.mjs <MasterData
 
 const rd = f => JSON.parse(fs.readFileSync(path.join(MASTER, f), "utf8").replace(/^\uFEFF/, ""));
 
-/* 与官方枚举一致（见 PROJECT_交接文档 / 检技新池专秘v2权重.py） */
+/* 与官方枚举一致 */
 const BASE_PARAM_MAP = { 1: "力量", 2: "战技", 3: "魔力", 4: "耐力" };
 const BATTLE_PARAM_MAP = {
   1: "生命", 2: "攻击力", 3: "物理防御力", 4: "魔法防御力", 5: "命中", 6: "闪避", 7: "暴击", 8: "暴击抗性",
