@@ -89,12 +89,18 @@ section.card.collapsed h2{margin-bottom:0}
 .elem-dark{color:#b48ae8;border-color:rgba(180,138,232,.5);background:rgba(180,138,232,.12)}
 .job-tag{color:#9fe3c0;border-color:rgba(159,227,192,.4);background:rgba(159,227,192,.08)}
 
-/* 稀有度颜色 */
-.r-N,.r-R{color:rgba(255,255,255,.35)}
-.r-SR{color:#d9b26a}
-.r-SSR{color:#a78bfa}
-.r-UR{color:#ff7a7a}
-.r-LR{color:#ff4040}
+/* 稀有度文字颜色：浅色主题与 Edge「Maintenance Mori Helper」脚本一致，深色主题提亮同色系保证可读 */
+.r-N{color:rgba(255,255,255,.55)}
+.r-D{color:#e0a43c}
+.r-C{color:#b4bcc4}
+.r-B{color:#d6cc46}
+.r-A{color:#b785ff}
+.r-S{color:#ff7373}
+.r-R{color:#d6d9df}
+.r-SR{color:#e6d24a}
+.r-SSR{color:#b88aff}
+.r-UR{color:#ff6b6b}
+.r-LR{color:#9aa3ad}
 
 /* 侧栏 */
 .side{position:fixed;left:0;top:0;bottom:0;width:345px;background:rgba(16,13,26,.97);border-right:1px solid var(--panel-border);padding:22px 14px;z-index:80;transform:translateX(-100%);transition:transform .25s ease;overflow-y:auto}
@@ -198,7 +204,18 @@ body:not(.side-collapsed) .side-open{display:none}
 .eqgrid .eqslot{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;min-width:136px;border-bottom:1px dashed rgba(255,255,255,.06);padding:3px 0 6px}
 .eqgrid .eqslot:nth-child(n+5){border-bottom:none;padding-bottom:1px}
 .eqleft{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;min-width:0}
-.eqiconbox{width:40px;height:40px;flex:0 0 40px;border-radius:8px;border:1px solid var(--panel-border);background:rgba(255,255,255,.12);position:relative;overflow:hidden} .eqiconbox.r-N,.eqiconbox.r-R{border-color:rgba(255,255,255,.22)} .eqiconbox.r-SR{border-color:rgba(217,178,106,.55)} .eqiconbox.r-SSR{border-color:rgba(180,138,232,.55)} .eqiconbox.r-UR{border-color:rgba(255,122,122,.5)} .eqiconbox.r-LR{border-color:rgba(255,60,60,.6)}
+.eqiconbox{width:40px;height:40px;flex:0 0 40px;border-radius:8px;border:2px solid var(--eq-rarity,var(--panel-border));background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+/* 装备稀有度边框：取 Edge 用户脚本 [rarity] 的配色（D~LR，2px 实线） */
+.eqiconbox.r-D{--eq-rarity:#805500}
+.eqiconbox.r-C{--eq-rarity:#808080}
+.eqiconbox.r-B{--eq-rarity:#808000}
+.eqiconbox.r-A{--eq-rarity:#550080}
+.eqiconbox.r-S{--eq-rarity:#800000}
+.eqiconbox.r-R{--eq-rarity:#c0c0c0}
+.eqiconbox.r-SR{--eq-rarity:#c0c000}
+.eqiconbox.r-SSR{--eq-rarity:#8000c0}
+.eqiconbox.r-UR{--eq-rarity:#c00000}
+.eqiconbox.r-LR{--eq-rarity:#404040}
 .eqiconbox img.eqicon{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .15s}
 .eqiconbox img.eqicon.ok{opacity:1}
 .eqiconbox .eqfb{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 1px;text-align:center;line-height:1.2;box-sizing:border-box}
@@ -327,7 +344,7 @@ body:not(.side-collapsed) .side-open{display:none}
 #char-panel{min-width:0}
 /* 右侧展开面板：装备栏整体放大 1.2 倍（图标框 40→60px 并在框内加一行 Lv基础+强化） */
 #char-panel .eqgrid{gap:6px}
-#char-panel .eqiconbox{width:64px;height:64px;flex:0 0 64px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12)} #char-panel .eqiconbox.r-N,#char-panel .eqiconbox.r-R{border-color:rgba(255,255,255,.26)} #char-panel .eqiconbox.r-SR{border-color:rgba(217,178,106,.65)} #char-panel .eqiconbox.r-SSR{border-color:rgba(180,138,232,.65)} #char-panel .eqiconbox.r-UR{border-color:rgba(255,122,122,.55)} #char-panel .eqiconbox.r-LR{border-color:rgba(255,60,60,.65)}
+#char-panel .eqiconbox{width:64px;height:64px;flex:0 0 64px;border:2px solid var(--eq-rarity,var(--panel-border));background:rgba(255,255,255,.12)}
 #char-panel .eqiconbox img.eqicon{inset:0;width:100%;height:100%;object-fit:cover}
 #char-panel .eqiconbox .eqfb{padding-bottom:0}
 #char-panel .eqiconbox .eqfb i{font-size:11px}
@@ -354,7 +371,7 @@ body:not(.side-collapsed) .side-open{display:none}
 @media (max-width:1180px){#sec-rank.split{margin-left:0;border-radius:16px;padding-left:12px}.rank-side{display:none !important}}
 </style>
 <link rel="stylesheet" href="sidebar-layout.css?v=20261229-theme6">
-<link rel="stylesheet" href="theme.css?v=20261229-3">
+<link rel="stylesheet" href="theme.css?v=20261229-4">
 </head>
 <body>
 <div class="side-mask" id="side-mask" onclick="toggleSide(false)"></div>
@@ -558,15 +575,14 @@ function rarityLabel(flags){
 }
 function equipRarityText(text){
   const s = String(text || "");
-  const m = s.match(/^(N|R|SR|SSR|UR|LR)/);
+  const m = s.match(/^(SSR|UR|LR|SR|N|R|D|C|B|A|S)/);
   return m ? m[1] : s;
 }
 function rarityClass(label){
   const base = label.replace(/\+\d+$/,"");
-  const m = (base || "").match(/^(N|R|SR|SSR|UR|LR)/);
+  const m = (base || "").match(/^(SSR|UR|LR|SR|N|R|D|C|B|A|S)/);
   if (!m) return "";
-  const r = m[1];
-  return (r === "N" || r === "R") ? "r-N" : "r-" + r;
+  return "r-" + m[1];
 }
 function elemTag(e){
   const key = String(e);
@@ -1363,6 +1379,7 @@ function charPanel(c, pl){
 /* 装备图标框：框内一行「Lv基础+强化」；强化等级始终显示（没有强化等级时才只显示基础等级） */
 function equipIconBox(em, slotName, reinforceLv){
   const url = equipIconUrl(em);
+  const rcls = rarityClass(equipRarityText(em && em.r));
   const baseLv = em && em.lv != null ? Number(em.lv) : null;
   const rein = reinforceLv != null && reinforceLv !== "" ? Number(reinforceLv) : null;
   let lvTxt = "";
@@ -1378,7 +1395,7 @@ function equipIconBox(em, slotName, reinforceLv){
     : "";
   /* 图标填满整框；「Lv基础+强化」挪到框下方单独一行，可以写更大 */
   return '<span class="eqleft">'
-    + '<span class="eqiconbox' + (url ? "" : " noimg") + '">' + img + fb + "</span>"
+    + '<span class="eqiconbox' + (rcls ? " " + rcls : "") + (url ? "" : " noimg") + '">' + img + fb + "</span>"
     + '<span class="eqblv">' + esc(lvTxt) + "</span>"
     + "</span>";
 }

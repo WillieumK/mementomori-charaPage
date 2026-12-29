@@ -218,7 +218,16 @@ html[data-theme] .progitem{background:var(--surface-2);border-color:var(--line-s
 html[data-theme] .progitem b{color:var(--warm)}
 html[data-theme] .progitem i{color:var(--muted)}
 html[data-theme] .eqgrid .eqslot{border-bottom-color:var(--line-soft)}
-html[data-theme] .eqiconbox{background:var(--surface-2);border-color:var(--panel-border)}
+html[data-theme] .eqiconbox{background:var(--surface-2)}
+/* 深色主题：装备边框仍用脚本原色，外圈补一层浅色细线，避免深色边框融入背景 */
+html[data-theme="grove"] .eqiconbox.r-D,
+html[data-theme="grove"] .eqiconbox.r-C,
+html[data-theme="grove"] .eqiconbox.r-B,
+html[data-theme="grove"] .eqiconbox.r-A,
+html[data-theme="grove"] .eqiconbox.r-S,
+html[data-theme="grove"] .eqiconbox.r-SSR,
+html[data-theme="grove"] .eqiconbox.r-UR,
+html[data-theme="grove"] .eqiconbox.r-LR{box-shadow:0 0 0 1px rgba(235,243,231,.30)}
 html[data-theme] .eqiconbox .eqfb i{color:var(--text)}
 html[data-theme] .sectrow .st{background:var(--surface-2);border-color:var(--line-soft)}
 html[data-theme] .sectrow .st-lg{color:var(--warm);border-color:var(--warm-border);background:var(--warm-soft)}
@@ -276,12 +285,17 @@ html:not([data-theme="grove"]) .elem-yellow{color:#92400e;border-color:rgba(146,
 html:not([data-theme="grove"]) .elem-light{color:#b45309;border-color:rgba(180,83,9,.5);background:rgba(180,83,9,.1)}
 html:not([data-theme="grove"]) .elem-dark{color:#6d28d9;border-color:rgba(109,40,217,.5);background:rgba(109,40,217,.1)}
 html:not([data-theme="grove"]) .job-tag{color:#0b5b55;border-color:rgba(11,91,85,.4);background:rgba(11,91,85,.08)}
-html:not([data-theme="grove"]) .r-N,
-html:not([data-theme="grove"]) .r-R{color:#586d82}
-html:not([data-theme="grove"]) .r-SR{color:#b45309}
-html:not([data-theme="grove"]) .r-SSR{color:#6d28d9}
-html:not([data-theme="grove"]) .r-UR,
-html:not([data-theme="grove"]) .r-LR{color:#b42318}
+html:not([data-theme="grove"]) .r-N{color:#586d82}
+html:not([data-theme="grove"]) .r-D{color:#805500}
+html:not([data-theme="grove"]) .r-C{color:#808080}
+html:not([data-theme="grove"]) .r-B{color:#808000}
+html:not([data-theme="grove"]) .r-A{color:#550080}
+html:not([data-theme="grove"]) .r-S{color:#800000}
+html:not([data-theme="grove"]) .r-R{color:#c0c0c0}
+html:not([data-theme="grove"]) .r-SR{color:#c0c000}
+html:not([data-theme="grove"]) .r-SSR{color:#8000c0}
+html:not([data-theme="grove"]) .r-UR{color:#c00000}
+html:not([data-theme="grove"]) .r-LR{color:#404040}
 html:not([data-theme="grove"]) .progitem.t-blue b{color:#1d4ed8}
 html:not([data-theme="grove"]) .progitem.t-red b{color:#b42318}
 html:not([data-theme="grove"]) .progitem.t-yellow b{color:#92400e}
