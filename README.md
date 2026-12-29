@@ -109,70 +109,72 @@ flowchart LR
 
 ### 路线图索引（点击文件名打开对应文件）
 
+下表同时标注每个文件主要编辑/改动区域；改配色优先改 `theme.css`，不要在页面内硬编码。
+
 **页面入口**
 
-| 文件 | 作用 |
-| --- | --- |
-| [index.html](index.html) | 巅峰使用率与卡池总览 |
-| [monsters.html](monsters.html) | 怪物数值查询 |
-| [openpvp.html](openpvp.html) | 竞技场与巅峰开盒 |
-| [skill.html](skill.html) | 角色技能页 |
-| [art.html](art.html) | 音乐室 |
-| [battle.html](battle.html) | 战斗机制与计算式 |
+| 文件 | 作用 | 主要编辑/改动区域 |
+| --- | --- | --- |
+| [index.html](index.html) | 巅峰使用率与卡池总览 | 页面结构在 `<body>` 的三张 `section.card`；数据常量与加载/刷新逻辑在底部 `<script>` |
+| [monsters.html](monsters.html) | 怪物数值查询 | 查询条件 `.toolbar/.qrow`；结果表与筛选/渲染逻辑在 `<body>` 和底部 `<script>` |
+| [openpvp.html](openpvp.html) | 竞技场与巅峰开盒 | 查询/统计/排名在 `<body>`；开盒在 `openChar()`/`renderCharBody()`；展开满宽样式找 `#sec-rank.split` |
+| [skill.html](skill.html) | 角色技能页 | 顶部 `.tabs` 与四个 `.tab-pane`；各面板渲染在 `renderSkills/renderColl/renderWeapon/renderStat()` |
+| [art.html](art.html) | 音乐室 | 完整播放器在 `#player-root`；页面专用样式在顶部 `<style>`；播放行为主要由 `player-bar.js` 提供 |
+| [battle.html](battle.html) | 战斗机制与计算式 | 六章正文找 `section#bm-order` 等；试算面板与逻辑在 `<body>` 后半部和底部 `<script>` |
 
 **共享样式与脚本**
 
-| 文件 | 作用 |
-| --- | --- |
-| [theme.css](theme.css) | 三套主题与各页面组件配色 |
-| [theme-switch.js](theme-switch.js) | 主题循环与跨页持久化 |
-| [sidebar-layout.css](sidebar-layout.css) | 侧栏布局、右侧留白、标题贴顶、滚动条 |
-| [site-widgets.js](site-widgets.js) | 右上角图标、QQ 复制提示、侧栏滚轮隔离 |
-| [player-bar.js](player-bar.js) | 跨页面播放与迷你播放条 |
-| [battle-nav.js](battle-nav.js) | 战斗目录展开与滚动高亮 |
+| 文件 | 作用 | 主要编辑/改动区域 |
+| --- | --- | --- |
+| [theme.css](theme.css) | 三套主题与各页面组件配色 | 文件开头三个 `html[data-theme]` 变量块；后面按侧栏/表格/竞技场/技能/战斗/音乐室分区覆盖 |
+| [theme-switch.js](theme-switch.js) | 主题循环与跨页持久化 | 顶部 `THEMES`、`KEY`；切换/保存逻辑在 `paint()`/`bind()` |
+| [sidebar-layout.css](sidebar-layout.css) | 侧栏布局、右侧留白、标题贴顶、滚动条 | 桌面布局在 `@media (min-width:769px)`；右侧 345px 留白在 `min-width:1360px`；滚动条在 `.side::-webkit-scrollbar*` |
+| [site-widgets.js](site-widgets.js) | 右上角图标、QQ 复制提示、侧栏滚轮隔离 | 顶部 `GROUP`/`BILI_URL`；`initSideWheel()` 管滚轮；`init()` 注入图标与提示 |
+| [player-bar.js](player-bar.js) | 跨页面播放与迷你播放条 | 曲库与状态在文件顶部；迷你顶栏在 `buildBar()/refreshBar()`；播放控制与封面可视化在下半部 |
+| [battle-nav.js](battle-nav.js) | 战斗目录展开与滚动高亮 | 侧栏目录按钮展开/收起与当前章节高亮 |
 
 **图标资源**
 
-| 文件 | 作用 |
-| --- | --- |
-| [icon.png](icon.png) | 站点/页头图标，也作为默认音乐封面 |
-| [cyl.png](cyl.png) | 侧栏标题圆柱图标 |
-| [bili-icon.svg](bili-icon.svg) | 右上角 B 站图标 |
-| [qq-icon.svg](qq-icon.svg) | 右上角 QQ 图标 |
+| 文件 | 作用 | 主要编辑/改动区域 |
+| --- | --- | --- |
+| [icon.png](icon.png) | 站点/页头图标，也作为默认音乐封面 | 替换图片即可；引用在页面 `<link rel="icon">`、页头 `<img>` 与 `player-bar.js` 默认封面 |
+| [cyl.png](cyl.png) | 侧栏标题圆柱图标 | 侧栏 `.side-title .cyl` 的 CSS `mask` 图，替换时保持文件名 |
+| [bili-icon.svg](bili-icon.svg) | 右上角 B 站图标 | `site-widgets.js` 注入；跳转地址在 `BILI_URL` |
+| [qq-icon.svg](qq-icon.svg) | 右上角 QQ 图标 | `site-widgets.js` 注入；群号在 `GROUP` |
 
 **数据缓存**
 
-| 文件 | 作用 |
-| --- | --- |
-| [data/cache_time.json](data/cache_time.json) | 缓存更新时间 |
-| [data/card0.json](data/card0.json) | 卡池原始表 |
-| [data/char_attr.json](data/char_attr.json) | 角色属性/系数映射 |
-| [data/usage.json](data/usage.json) | 使用率数据 |
-| [data/quest.json](data/quest.json) | 主线怪物数据 |
-| [data/tower.json](data/tower.json) | 塔怪物数据 |
-| [data/music.json](data/music.json) | 音乐曲库 |
-| [data/pvp_char.json](data/pvp_char.json) | 开盒：角色映射 |
-| [data/pvp_skill.json](data/pvp_skill.json) | 开盒：技能映射 |
-| [data/pvp_equip.json](data/pvp_equip.json) | 开盒：装备映射 |
-| [data/pvp_legend.json](data/pvp_legend.json) | 开盒：圣装映射 |
-| [data/pvp_matchless.json](data/pvp_matchless.json) | 开盒：魔装映射 |
-| [data/pvp_sphere.json](data/pvp_sphere.json) | 开盒：符石映射 |
-| [data/pvp_excl.json](data/pvp_excl.json) | 开盒：专武数据 |
-| [data/pvp_quest.json](data/pvp_quest.json) | 开盒：主线关卡映射 |
-| [data/skill_char.json](data/skill_char.json) | 技能页：角色数据 |
-| [data/skill_skill.json](data/skill_skill.json) | 技能页：技能数据 |
-| [data/skill_coll.json](data/skill_coll.json) | 技能页：秘仪数据 |
-| [data/skill_weapon.json](data/skill_weapon.json) | 技能页：专武数据 |
-| [data/skill_stat.json](data/skill_stat.json) | 技能页：数值系数 |
+| 文件 | 作用 | 主要编辑/改动区域 |
+| --- | --- | --- |
+| [data/cache_time.json](data/cache_time.json) | 缓存更新时间 | 由 `fetch.yml` 写入，无需手改 |
+| [data/card0.json](data/card0.json) | 卡池原始表 | 由 `fetch.yml` 抓取 Google Sheets；页面读 `DATA_CARD0` |
+| [data/char_attr.json](data/char_attr.json) | 角色属性/系数映射 | 由 `fetch.yml` 生成；页面读 `DATA_CHAR_ATTR` |
+| [data/usage.json](data/usage.json) | 使用率数据 | 由 `fetch.yml` 抓取 Google Sheets；页面读 `DATA_USAGE` |
+| [data/quest.json](data/quest.json) | 主线怪物数据 | 由 `fetch.yml` 从官方主数据压缩生成；`monsters.html`/`openpvp.html` 读取 |
+| [data/tower.json](data/tower.json) | 塔怪物数据 | 由 `fetch.yml` 从官方主数据压缩生成；`monsters.html` 读取 |
+| [data/music.json](data/music.json) | 音乐曲库 | 由 `music.yml` 定时更新；`player-bar.js` 读取 |
+| [data/pvp_char.json](data/pvp_char.json) | 开盒：角色映射 | 由 `fetch.yml` 生成；`openpvp.html` 开盒加载 |
+| [data/pvp_skill.json](data/pvp_skill.json) | 开盒：技能映射 | 由 `fetch.yml` 生成；`openpvp.html` 开盒加载 |
+| [data/pvp_equip.json](data/pvp_equip.json) | 开盒：装备映射 | 由 `fetch.yml` 生成；`openpvp.html` 开盒加载 |
+| [data/pvp_legend.json](data/pvp_legend.json) | 开盒：圣装映射 | 由 `fetch.yml` 生成；`openpvp.html` 开盒加载 |
+| [data/pvp_matchless.json](data/pvp_matchless.json) | 开盒：魔装映射 | 由 `fetch.yml` 生成；`openpvp.html` 开盒加载 |
+| [data/pvp_sphere.json](data/pvp_sphere.json) | 开盒：符石映射 | 由 `fetch.yml` 生成；`openpvp.html` 开盒加载 |
+| [data/pvp_excl.json](data/pvp_excl.json) | 开盒：专武数据 | 由 `fetch.yml` 或 `tools/build_excl.mjs` 生成；`openpvp.html` 读取 |
+| [data/pvp_quest.json](data/pvp_quest.json) | 开盒：主线关卡映射 | 由 `fetch.yml` 生成；`openpvp.html` 读取 |
+| [data/skill_char.json](data/skill_char.json) | 技能页：角色数据 | 由 `skill_gen.py` 生成；`skill.html` 读取；改主数据后重跑生成 |
+| [data/skill_skill.json](data/skill_skill.json) | 技能页：技能数据 | 由 `skill_gen.py` 生成；`skill.html` 读取 |
+| [data/skill_coll.json](data/skill_coll.json) | 技能页：秘仪数据 | 由 `skill_gen.py` 生成；`skill.html` 读取 |
+| [data/skill_weapon.json](data/skill_weapon.json) | 技能页：专武数据 | 由 `skill_gen.py` 生成；`skill.html` 读取 |
+| [data/skill_stat.json](data/skill_stat.json) | 技能页：数值系数 | 由 `skill_gen.py` 生成；`skill.html` 读取 |
 
 **自动化与项目文件**
 
-| 文件 | 作用 |
-| --- | --- |
-| [.github/workflows/fetch.yml](.github/workflows/fetch.yml) | 抓取数据、提交缓存并部署 GitHub Pages |
-| [.github/workflows/music.yml](.github/workflows/music.yml) | 定时更新音乐曲库 |
-| [skill_gen.py](skill_gen.py) | 生成 `data/skill_*.json` |
-| [tools/build_excl.mjs](tools/build_excl.mjs) | 生成 `data/pvp_excl.json` 的本地工具 |
-| [.gitignore](.gitignore) | Git 忽略规则 |
-| [.nojekyll](.nojekyll) | 关闭 Jekyll 处理 |
-| [README.md](README.md) | 项目说明、目录与流程图 |
+| 文件 | 作用 | 主要编辑/改动区域 |
+| --- | --- | --- |
+| [.github/workflows/fetch.yml](.github/workflows/fetch.yml) | 抓取数据、提交缓存并部署 GitHub Pages | `on.schedule` 改定时；按 `name` 分步改各抓取/生成步骤；部署步骤在末尾 |
+| [.github/workflows/music.yml](.github/workflows/music.yml) | 定时更新音乐曲库 | `on.schedule` 改定时；“生成音乐列表”步骤改曲库来源与输出 |
+| [skill_gen.py](skill_gen.py) | 生成 `data/skill_*.json` | 顶部 `MASTER_DIR`/`OUT_DIR`；下方各映射生成函数与输出字段 |
+| [tools/build_excl.mjs](tools/build_excl.mjs) | 生成 `data/pvp_excl.json` 的本地工具 | 顶部注释有用法；脚本内是各主数据表到输出字段的映射 |
+| [.gitignore](.gitignore) | Git 忽略规则 | 新增本地临时文件/预览目录时在此追加 |
+| [.nojekyll](.nojekyll) | 关闭 Jekyll 处理 | 空文件，保持存在即可 |
+| [README.md](README.md) | 项目说明、目录与流程图 | 增删文件后同步更新“文件目录”“路线图索引”两节 |
