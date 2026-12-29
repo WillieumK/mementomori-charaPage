@@ -300,7 +300,8 @@ const DATA_FILES = {
   skills: "data/skill_skill.json",
   colls: "data/skill_coll.json",
   weapons: "data/skill_weapon.json",
-  stats: "data/skill_stat.json"
+  stats: "data/skill_stat.json",
+  excl: "data/pvp_excl.json"
 };
 const ICON_BASE = "https://mentemori.icu/assets/CHR_";
 const ICON_SUFFIX = "_00_s.png";
@@ -348,14 +349,15 @@ async function load(force){
   togglePicker(true);
   grid.innerHTML = '<div class="loading"><span class="spinner"></span><br>正在读取数据…</div>';
   try{
-    const [chars, skills, colls, weapons, stats] = await Promise.all([
+    const [chars, skills, colls, weapons, stats, excl] = await Promise.all([
       fetch(DATA_FILES.chars).then(r => r.json()),
       fetch(DATA_FILES.skills).then(r => r.json()),
       fetch(DATA_FILES.colls).then(r => r.json()),
       fetch(DATA_FILES.weapons).then(r => r.json()),
-      fetch(DATA_FILES.stats).then(r => r.json())
+      fetch(DATA_FILES.stats).then(r => r.json()),
+      fetch(DATA_FILES.excl).then(r => r.ok ? r.json() : ({})).catch(() => ({}))
     ]);
-    S = { chars, skills, colls, weapons, stats };
+    S = { chars, skills, colls, weapons, stats, excl };
     buildRarityOptions();
     renderGrid();
     if (selChar && S.chars[selChar]) renderAll();
@@ -485,10 +487,21 @@ function skillRows(sids, passive, plain){
   }
   return html;
 }
+function exclusiveSkillRow(ex){
+  if (!ex || !ex.n) return "";
+  const lines = (ex.d || []).filter(Boolean).map(d =>
+    '<span class="d-line">' + esc(d) + "</span>"
+  ).join("");
+  const badge = '<span class="tag gold">专武' + (ex.r ? " " + esc(ex.r) : "") + "</span>";
+  return '<tr><td class="cell-name">' + badge + "<span>" + esc(ex.n) + "</span></td>"
+    + '<td class="cell-cd">—</td>'
+    + '<td class="cell-desc">' + (lines || '<span class="empty">—</span>') + "</td></tr>";
+}
 function renderSkills(){
   const c = S.chars[selChar];
   const rows = skillRows(c.act || [], false)
-    + skillRows(c.pas || [], true);
+    + skillRows(c.pas || [], true)
+    + exclusiveSkillRow(S.excl && S.excl[String(selChar)]);
   document.getElementById("pane-skills").innerHTML = rows
     ? '<div class="table-wrap"><table class="sk-table">'
       + '<thead><tr><th>技能名称</th><th>冷却</th><th>技能描述</th></tr></thead>'
@@ -534,8 +547,10 @@ function renderWeapon(){
   }
   let html = "";
   const descs = (w.desc || []).filter(Boolean);
+  const ex = S.excl && S.excl[String(selChar)];
   if (descs.length){
-    html += '<div class="skill-block"><h3>LR 专武强化 · 技能描述</h3>'
+    const title = (ex && ex.n ? esc(ex.n) + " · " : "") + esc((ex && ex.r) || "LR") + " 专武强化 · 技能描述";
+    html += '<div class="skill-block"><h3>' + title + '</h3>'
     + descs.map(d => '<div class="skill-card"><p style="white-space:pre-wrap;margin:0;font-size:13px;line-height:1.75;color:var(--soft)">' + esc(d) + '</p></div>').join("")
       + "</div>";
   }
