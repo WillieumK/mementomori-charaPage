@@ -183,6 +183,7 @@ def main():
                     attrs.add(col)
         coll_list.append({
             "id": coll.get("Id"),
+            "name": text.get(coll.get("NameKey") or "", coll.get("Memo") or ""),
             "required": required,
             "has_dark_light": has_dark_light,
             "attrs": attrs,
@@ -210,6 +211,7 @@ def main():
             avatars = [cid] + others
             coll_rows.append({
                 "char": cid,
+                "name": coll["name"],
                 "avatars": avatars[:4],
                 "attrs": sorted(coll["attrs"]),
             })
