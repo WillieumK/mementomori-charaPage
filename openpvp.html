@@ -52,10 +52,14 @@ tbody tr:hover{background:rgba(124,108,240,.14)}
 .pthird{color:var(--muted);font-size:10.5px;line-height:1.35;white-space:nowrap}
 .pthird .pworld{color:#a99fd9}
 .cslot{display:inline-block;width:52px;text-align:center;margin-right:6px;cursor:pointer;vertical-align:top}
-.cslot img{width:48px;height:48px;border-radius:9px;border:1px solid var(--panel-border);background:rgba(255,255,255,.06);object-fit:cover;display:block;margin:0 auto}
+.cslot .cavatar{display:block;position:relative;width:48px;height:48px;margin:0 auto;border-radius:9px}
+.cslot img{width:100%;height:100%;border-radius:inherit;border:1px solid var(--panel-border);background:rgba(255,255,255,.06);object-fit:cover;display:block;box-sizing:border-box}
 .cslot:hover img{outline:1px solid var(--gold)}
 .cslot .clv{color:var(--muted);font-size:10px;margin-top:2px}
-.cslot .cname{display:block;color:var(--muted);font-size:10px;line-height:1.2;margin-top:2px;white-space:normal;word-break:break-all;max-width:100%}
+/* 角色名默认不显示、不占高度；仅图片加载失败时覆盖在头像框内，搜索仍使用角色数据 */
+.cslot .cname{display:none;position:absolute;inset:0;box-sizing:border-box;align-items:center;justify-content:center;padding:2px;border-radius:inherit;border:1px solid var(--panel-border);background:rgba(255,255,255,.06);color:var(--muted);font-size:9px;line-height:1.15;white-space:normal;word-break:break-all;overflow:hidden;text-align:center}
+.cslot.img-fail img{display:none}
+.cslot.img-fail .cavatar .cname{display:flex}
 .prow{cursor:pointer}
 .loading,.error{color:var(--muted);padding:30px;text-align:center}
 .error{color:#ff9d9d}
@@ -131,7 +135,7 @@ body:not(.side-collapsed) .side-open{display:none}
 .side-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;display:none}
 .side-mask.show{display:block}
 @media (min-width:769px){body:not(.side-collapsed){padding-left:345px}}
-@media (max-width:768px){.side-open{display:block}header.top{padding-top:52px}.wrap{padding:16px 10px 40px}header.top h1{font-size:22px;flex-wrap:wrap}section.card{padding:14px 12px 18px}.cslot img{width:40px;height:40px}.cslot{width:44px;margin-right:4px}.toolbar{justify-content:flex-start}.toolbar .search input{width:110px}.stat-item{min-width:130px;max-width:none;flex:1 1 130px}}
+@media (max-width:768px){.side-open{display:block}header.top{padding-top:52px}.wrap{padding:16px 10px 40px}header.top h1{font-size:22px;flex-wrap:wrap}section.card{padding:14px 12px 18px}.cslot .cavatar{width:40px;height:40px}.cslot{width:44px;margin-right:4px}.toolbar{justify-content:flex-start}.toolbar .search input{width:110px}.stat-item{min-width:130px;max-width:none;flex:1 1 130px}}
 
 /* 角色详情弹窗 */
 .pvp-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:24px 10px;overflow:auto}
@@ -327,14 +331,14 @@ body:not(.side-collapsed) .side-open{display:none}
 #sec-rank.split .rank-left{flex:0 1 600px}
 #sec-rank.split .rank-left thead th,#sec-rank.split .rank-left tbody td{padding:6px 6px}
 #sec-rank.split .rank-left .cslot{width:70px;margin-right:2px}
-#sec-rank.split .rank-left .cslot img{width:66px;height:66px;border-radius:10px}
+#sec-rank.split .rank-left .cslot .cavatar{width:66px;height:66px;border-radius:10px}
 .rank-left .table-wrap{max-width:100%}
 .rank-left table{width:max-content}
 .rank-left thead th,.rank-left tbody td{padding:6px 9px}
 .rank-left thead th:first-child,.rank-left tbody td:first-child{padding-left:10px;padding-right:6px}
 .rank-left .rank{width:34px}
 .rank-left .cslot{width:66px;margin-right:3px}
-.rank-left .cslot img{width:62px;height:62px}
+.rank-left .cslot .cavatar{width:62px;height:62px}
 .rank-side{flex:1 1 0;min-width:0}
 /* 展开面板：滚动时冻结在右侧（sticky），不会被滚上去；左表照常滚动以切换要看的队伍 */
 .rank-side{position:sticky;top:14px;align-self:flex-start;max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
@@ -606,6 +610,11 @@ function fmtTime(ts){
 }
 function iconOnError(img){
   img.onerror = null;
+  const slot = img.closest ? img.closest(".cslot") : null;
+  if (slot){
+    slot.classList.add("img-fail");
+    return;
+  }
   img.src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" rx="8" fill="#241f38"/><text x="24" y="30" font-size="16" fill="#9a94ad" text-anchor="middle">?</text></svg>');
 }
 /* 装备/符石图标加载失败：保留原占位尺寸，内部改显示文字（如「武器 835」），避免行高被压缩 */
@@ -1166,8 +1175,10 @@ function charSlots(pi, list){
     const name = cm ? cm.n : "";
     /* 队伍图标统一用立绘卡片（自带 Lv/属性/稀有度星级），不再单独显示等级文字 */
     h += '<span class="cslot" title="' + esc(name || ("角色 " + c.CharacterId)) + '" onclick="event.stopPropagation();openChar(' + pi + ',' + j + ')">'
-      + '<img src="' + charaCardUrl(c.CharacterId, c.RarityFlags, c.Level) + '" loading="lazy" onerror="iconOnError(this)" alt="' + esc(c.CharacterId) + '">'
+      + '<span class="cavatar">'
+      + '<img src="' + charaCardUrl(c.CharacterId, c.RarityFlags, c.Level) + '" loading="lazy" onerror="iconOnError(this)" alt="' + esc(name || c.CharacterId) + '">'
       + '<span class="cname">' + esc(name || ("角色 " + c.CharacterId)) + "</span>"
+      + "</span>"
       + "</span>";
   });
   return h;
