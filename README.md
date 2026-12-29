@@ -25,7 +25,7 @@
 ## 网址规则
 
 - 页面地址不带 `.html`：`/index`、`/monsters`、`/openpvp`、`/skill`、`/art`、`/battle`。
-- 首页分成两页：`/index?page=1` 显示巅峰使用率；`/index?page=2` 显示当期卡池总览与属性轮档记录（属性轮档可用 `/index?page=2#sec-elements` 直达）。根地址 `/` 默认显示 `page=1`。
+- 首页分成三页：`/index?page=1` 显示巅峰使用率；`/index?page=2` 显示当前卡池总览与当前卡池秘仪；`/index?page=3` 显示属性轮档记录。根地址 `/` 默认显示 `page=1`。
 - 音乐室曲目使用从 1 开始的序号：`/art?id=1`、`/art?id=2` …… 对应 `data/music.json` 的曲库顺序；旧 `#chrXXXXXX` 链接仍可兼容跳转。无 `id` 时继续上次曲目或默认第 1 首。
 - 战斗机制页章节锚点：`/battle#bm-order`、`#bm-damage`、`#bm-hit`、`#bm-debuff`、`#bm-target`、`#bm-constants`。
 - 本地用 `python -m http.server` 预览时服务器不支持无扩展名映射，可改访问对应 `.html` 文件（带同样的查询参数）测试；GitHub Pages 线上直接使用上面的无 `.html` 地址。
@@ -33,7 +33,7 @@
 ## 数据更新与部署
 
 - [.github/workflows/fetch.yml](.github/workflows/fetch.yml)：每天北京时间 4 / 10 / 16 / 22 点（UTC 20 / 02 / 08 / 14 点）以及 push 到 `main` 时运行；抓取 Google Sheets 卡池表/使用率表、官方主数据并压缩为 `data/` 下的 JSON，运行 [skill_gen.py](skill_gen.py) 与 [pools_gen.py](pools_gen.py)，提交数据缓存并部署到 GitHub Pages。
-- 首页“MMT 卡池 · 最新总览”中的新角色 / 新复刻 / 新星辰使用 [data/current_pools.json](data/current_pools.json)，其后的“当前卡池秘仪”使用 [data/current_collections.json](data/current_collections.json)（均由 [pools_gen.py](pools_gen.py) 按 MementoPPT / 秘仪属性表相同规则从官方 MasterData 生成），避免旧表格漏掉星辰池角色或名字缺字符；页面显示的角色名以卡-0 表格为准。
+- 首页“MMT 卡池 · 最新总览”中的新角色 / 新复刻 / 新星辰使用 [data/current_pools.json](data/current_pools.json)，其后的“当前卡池秘仪”使用 [data/current_collections.json](data/current_collections.json)（均由 [pools_gen.py](pools_gen.py) 从官方 MasterData 生成）；秘仪表按“每个角色 × 每条秘仪”一行展示，第一个头像固定为当前卡池角色，其余头像为解锁该秘仪所需角色。页面显示的角色名以卡-0 表格为准。
 - [.github/workflows/music.yml](.github/workflows/music.yml)：每 6 小时更新一次曲库，写入 [data/music.json](data/music.json)。
 - 页面部署在 `gh-pages` 分支；`.nojekyll` 用于关闭 Jekyll 处理。
 - 旧预览截图已清理；后续如需本地预览，可重新生成到 `previews/`（已在 `.gitignore` 中忽略，不上传 GitHub）。
@@ -188,7 +188,7 @@ flowchart LR
 | [.github/workflows/fetch.yml](.github/workflows/fetch.yml) | 抓取数据、提交缓存并部署 GitHub Pages | `on.schedule` 改定时；按 `name` 分步改各抓取/生成步骤；部署步骤在末尾 |
 | [.github/workflows/music.yml](.github/workflows/music.yml) | 定时更新音乐曲库 | `on.schedule` 改定时；“生成音乐列表”步骤改曲库来源与输出 |
 | [skill_gen.py](skill_gen.py) | 生成 `data/skill_*.json` | 顶部 `MASTER_DIR`/`OUT_DIR`；下方各映射生成函数与输出字段 |
-| [pools_gen.py](pools_gen.py) | 生成 `data/current_pools.json` 与 `data/current_collections.json` | 顶部 `MASTER_DIR`/`OUT`；下方新角色、复刻、星辰及秘仪属性并集规则 |
+| [pools_gen.py](pools_gen.py) | 生成 `data/current_pools.json` 与 `data/current_collections.json` | 顶部 `MASTER_DIR`/`OUT`；下方新角色、复刻、星辰及“角色 × 每条秘仪”的头像/属性规则 |
 | [tools/build_excl.mjs](tools/build_excl.mjs) | 生成 `data/pvp_excl.json` 的本地工具 | 顶部注释有用法；脚本内是各主数据表到输出字段的映射 |
 | [.gitignore](.gitignore) | Git 忽略规则 | 新增本地临时文件/预览目录时在此追加 |
 | [.nojekyll](.nojekyll) | 关闭 Jekyll 处理 | 空文件，保持存在即可 |

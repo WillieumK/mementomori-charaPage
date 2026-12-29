@@ -273,14 +273,15 @@ section[id]{scroll-margin-top:16px}
 .modal-btns{display:flex;gap:8px;justify-content:flex-end}
 .modal-btns button{background:linear-gradient(90deg,#7c6cf0,#5b4fd6);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
 .modal-btns button.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--panel-border)}
-/* 当前卡池秘仪：按角色列出的秘仪属性矩阵 */
-.coll-table{min-width:980px;font-size:12px}
-.coll-table th,.coll-table td{padding:6px 3px;text-align:center;white-space:nowrap}
-.coll-table thead th{font-size:11px;line-height:1.3;white-space:normal;min-width:34px;padding:7px 3px}
-.coll-table th:nth-child(1),.coll-table td:nth-child(1){text-align:left;min-width:120px;white-space:nowrap}
-.coll-table th:nth-child(2),.coll-table td:nth-child(2){min-width:46px}
+/* 当前卡池秘仪：每个角色每条秘仪一行，4 格秘仪头像 + 属性矩阵 */
+.coll-table{min-width:1040px;font-size:12px}
+.coll-table th,.coll-table td{padding:6px 2px;text-align:center;white-space:nowrap}
+.coll-table thead th{font-size:11px;line-height:1.3;white-space:normal;min-width:34px;padding:7px 2px;vertical-align:middle}
+.coll-table th:nth-child(1),.coll-table td:nth-child(1){text-align:left;min-width:128px;white-space:nowrap}
+.coll-table th:nth-child(n+2):nth-child(-n+5),.coll-table td:nth-child(n+2):nth-child(-n+5){min-width:40px}
+.coll-table .cell-ico{min-width:40px;padding:4px 2px}
+.coll-table .cell-ico .ico{width:34px;height:34px;border-radius:7px}
 .coll-table .coll-dot{color:var(--warm);font-size:13px;line-height:1}
-.coll-table .coll-id{color:var(--muted);font-variant-numeric:tabular-nums}
 </style>
 <link rel="stylesheet" href="sidebar-layout.css?v=20261229-theme6">
 <link rel="stylesheet" href="theme.css?v=20261229-3">
@@ -293,7 +294,7 @@ section[id]{scroll-margin-top:16px}
   <div class="side-divider" aria-hidden="true"></div>
   <a class="side-link" data-section="sec-usage" href="index?page=1">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
   <a class="side-link" data-section="sec-overview" href="index?page=2">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
-  <a class="side-link" data-section="sec-elements" href="index?page=2#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
+  <a class="side-link" data-section="sec-elements" href="index?page=3">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
   <a class="side-link" href="monsters">怪物数值查询<span class="sub">主线 Quest / 塔 Tower</span></a>
   <a class="side-link" href="openpvp">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
   <a class="side-link" href="skill">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
@@ -721,23 +722,25 @@ function toggleSide(force){
 function indexPageNumber(){
   const q = new URLSearchParams(location.search).get("page");
   const hash = (location.hash || "").replace(/^#/, "");
-  /* 兼容旧的 #sec-overview / #sec-elements 链接 */
-  if (hash === "sec-overview" || hash === "sec-elements") return 2;
+  /* 兼容旧锚点：#sec-overview/#sec-collections → 卡池页，#sec-elements → 属性轮档页 */
+  if (hash === "sec-overview" || hash === "sec-collections") return 2;
+  if (hash === "sec-elements") return 3;
+  if (q === "3") return 3;
   return q === "2" ? 2 : 1;
 }
 function initIndexPage(){
   const page = indexPageNumber();
-  const visible = page === 2 ? ["sec-overview", "sec-elements"] : ["sec-usage"];
-  ["sec-usage", "sec-overview", "sec-elements"].forEach(id => {
+  const visible = page === 3 ? ["sec-elements"] : (page === 2 ? ["sec-overview", "sec-collections"] : ["sec-usage"]);
+  ["sec-usage", "sec-overview", "sec-collections", "sec-elements"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = visible.indexOf(id) >= 0 ? "" : "none";
   });
   const hash = (location.hash || "").replace(/^#/, "");
-  const activeId = page === 2 ? (hash === "sec-elements" ? "sec-elements" : "sec-overview") : "sec-usage";
+  const activeId = page === 3 ? "sec-elements" : (page === 2 ? "sec-overview" : "sec-usage");
   document.querySelectorAll(".side a.side-link[data-section]").forEach(a => {
     a.classList.toggle("active", a.dataset.section === activeId);
   });
-  if (hash === "sec-overview" || hash === "sec-elements"){
+  if (hash === "sec-overview" || hash === "sec-elements" || hash === "sec-collections"){
     const target = document.getElementById(hash);
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
   }
@@ -925,16 +928,26 @@ function renderCollections(data, sheetNames){
     const n = sheetNames && (sheetNames[s] || sheetNames[String(Number(s))]);
     return n || fallback || ("角色" + s);
   };
-  const columns = data.columns.map(c => c === "物魔防御穿透" ? "物魔防穿" : c);
-  let head = "<tr><th>角色</th><th>属性</th>" + columns.map(c => "<th>" + esc(c) + "</th>").join("") + "<th>角色编号</th></tr>";
+  const columns = data.columns.map(c => String(c).replace(/值/g, ""));
+  const headerText = c => {
+    const s = esc(c);
+    return c.length === 4 ? s.slice(0, 2) + "<br>" + s.slice(2) : s;
+  };
+  let head = "<tr><th>角色</th><th>第一个</th><th>第二个</th><th>第三个</th><th>第四个</th>"
+    + columns.map(c => "<th>" + headerText(c) + "</th>").join("") + "</tr>";
   let body = "";
   for (const r of data.rows){
     const attrs = new Set((r.attrs || []).map(Number));
+    const avatars = (r.avatars || []).slice(0, 4);
+    let avatarCells = "";
+    for (let i = 0; i < 4; i++){
+      const id = avatars[i];
+      avatarCells += '<td class="cell-ico coll-ava">' + (id ? iconHtml(id, "sm") : '<span class="empty">—</span>') + "</td>";
+    }
     body += "<tr>"
-      + '<td class="cell-name">' + esc(sheetName(r.id)) + "</td>"
-      + "<td>" + esc(r.element || "") + "</td>"
+      + '<td class="cell-name">' + esc(sheetName(r.char)) + "</td>"
+      + avatarCells
       + columns.map((_, i) => "<td>" + (attrs.has(i) ? '<span class="coll-dot">●</span>' : "") + "</td>").join("")
-      + '<td class="coll-id">' + esc(String(r.id)) + "</td>"
       + "</tr>";
   }
   el.innerHTML = '<table class="coll-table"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
