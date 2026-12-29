@@ -27,7 +27,7 @@
 - [.github/workflows/fetch.yml](.github/workflows/fetch.yml)：每天北京时间 4 / 10 / 16 / 22 点（UTC 20 / 02 / 08 / 14 点）以及 push 到 `main` 时运行；抓取 Google Sheets 卡池表/使用率表、官方主数据并压缩为 `data/` 下的 JSON，运行 [skill_gen.py](skill_gen.py)，提交数据缓存并部署到 GitHub Pages。
 - [.github/workflows/music.yml](.github/workflows/music.yml)：每 6 小时更新一次曲库，写入 [data/music.json](data/music.json)。
 - 页面部署在 `gh-pages` 分支；`.nojekyll` 用于关闭 Jekyll 处理。
-- 预览存档仅保存在本地 `previews/`（已在 `.gitignore` 中忽略，不上传 GitHub）；仓库不再保留旧预览截图。
+- 旧预览截图已清理；后续如需本地预览，可重新生成到 `previews/`（已在 `.gitignore` 中忽略，不上传 GitHub）。
 
 ## 战斗机制与计算式
 
