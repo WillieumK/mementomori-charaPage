@@ -473,13 +473,15 @@ function renderHead(){
 }
 
 // ---------- 技能 ----------
-function skillRows(sids, passive, plain){
+function skillRows(sids, passive, plain, extras){
   let html = "";
   for (const sid of sids){
     const sk = S.skills["a_" + sid] || S.skills["p_" + sid];
     if (!sk) continue;
     const lines = (sk.d || []).map(d =>
       '<span class="d-line"><span class="d-lv">' + d[0] + ':</span> ' + esc(d[1]) + "</span>"
+    ).join("") + ((extras && extras[String(sid)]) || []).map(t =>
+      '<span class="d-line">' + esc(t) + "</span>"
     ).join("");
     html += '<tr><td class="cell-name">' + (plain ? "" : skillIcon(sid)) + "<span>" + esc(sk.n) + "</span></td>"
       + '<td class="cell-cd">' + (passive ? 0 : (sk.cd || 0)) + "</td>"
@@ -487,21 +489,59 @@ function skillRows(sids, passive, plain){
   }
   return html;
 }
-function exclusiveSkillRow(ex){
-  if (!ex || !ex.n) return "";
-  const lines = (ex.d || []).filter(Boolean).map(d =>
-    '<span class="d-line">' + esc(d) + "</span>"
-  ).join("");
-  const badge = '<span class="tag gold">专武' + (ex.r ? " " + esc(ex.r) : "") + "</span>";
-  return '<tr><td class="cell-name">' + badge + "<span>" + esc(ex.n) + "</span></td>"
-    + '<td class="cell-cd">—</td>'
-    + '<td class="cell-desc">' + (lines || '<span class="empty">—</span>') + "</td></tr>";
+/* 专武强化描述不是独立技能：按“强化{技能名}”并入对应技能行；没有技能名的追加效果归入第二个被动。
+   已有同文描述（部分新角色的技能数据已包含）不重复追加。 */
+function collectWeaponExtras(c){
+  const ex = S.excl && S.excl[String(selChar)];
+  const out = {};
+  if (!ex || !(ex.d || []).length) return out;
+  const list = [];
+  for (const [field, prefix] of [["act", "a_"], ["pas", "p_"]]){
+    for (const sid of c[field] || []){
+      const sk = S.skills[prefix + sid];
+      if (sk && sk.n) list.push({ sid: String(sid), name: sk.n, sk: sk });
+    }
+  }
+  if (!list.length) return out;
+  const existing = new Set();
+  list.forEach(it => (it.sk.d || []).forEach(d => existing.add(d[1])));
+  const weaponNamedPassive = (c.pas || []).some(sid => {
+    const sk = S.skills["p_" + sid];
+    return sk && sk.n === ex.n;
+  });
+  const add = (sid, d) => {
+    if (!out[sid]) out[sid] = [];
+    if (out[sid].indexOf(d) < 0) out[sid].push(d);
+  };
+  for (const d of ex.d){
+    if (!d || existing.has(d)) continue;
+    if (String(d).startsWith("强化")){
+      let rest = String(d).slice(2);
+      while (rest){
+        let found = null;
+        for (const it of list){
+          if (rest.startsWith(it.name) && (!found || it.name.length > found.name.length)) found = it;
+        }
+        if (!found) break;
+        add(found.sid, d);
+        rest = rest.slice(found.name.length);
+        if (rest.startsWith("与") || rest.startsWith("和")){ rest = rest.slice(1); continue; }
+        break;
+      }
+      continue;
+    }
+    if (!weaponNamedPassive){
+      const sid = (c.pas || [])[1] || (c.pas || [])[0];
+      if (sid != null) add(String(sid), d);
+    }
+  }
+  return out;
 }
 function renderSkills(){
   const c = S.chars[selChar];
-  const rows = skillRows(c.act || [], false)
-    + skillRows(c.pas || [], true)
-    + exclusiveSkillRow(S.excl && S.excl[String(selChar)]);
+  const extras = collectWeaponExtras(c);
+  const rows = skillRows(c.act || [], false, false, extras)
+    + skillRows(c.pas || [], true, false, extras);
   document.getElementById("pane-skills").innerHTML = rows
     ? '<div class="table-wrap"><table class="sk-table">'
       + '<thead><tr><th>技能名称</th><th>冷却</th><th>技能描述</th></tr></thead>'
