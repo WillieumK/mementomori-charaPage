@@ -209,7 +209,7 @@ body:not(.side-collapsed) .side-open{display:none}
 .eqgrid .eqslot:nth-child(n+5){border-bottom:none;padding-bottom:1px}
 .eqleft{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;min-width:0}
 .eqiconbox{width:40px;height:40px;flex:0 0 40px;border-radius:8px;border:2px solid var(--eq-rarity,var(--panel-border));background:rgba(255,255,255,.12);position:relative;overflow:hidden}
-/* 装备稀有度边框：取 Edge 用户脚本 [rarity] 的配色（D~LR，2px 实线） */
+/* 装备稀有度边框：浅色主题取 Edge 用户脚本 [rarity] 原色（D~LR，2px 实线）；深色主题在 theme.css 改用提亮同色系 */
 .eqiconbox.r-D{--eq-rarity:#805500}
 .eqiconbox.r-C{--eq-rarity:#808080}
 .eqiconbox.r-B{--eq-rarity:#808000}
@@ -375,7 +375,7 @@ body:not(.side-collapsed) .side-open{display:none}
 @media (max-width:1180px){#sec-rank.split{margin-left:0;border-radius:16px;padding-left:12px}.rank-side{display:none !important}}
 </style>
 <link rel="stylesheet" href="sidebar-layout.css?v=20261229-theme6">
-<link rel="stylesheet" href="theme.css?v=20261229-4">
+<link rel="stylesheet" href="theme.css?v=20261229-5">
 </head>
 <body>
 <div class="side-mask" id="side-mask" onclick="toggleSide(false)"></div>
