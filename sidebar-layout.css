@@ -1,19 +1,23 @@
-/* Desktop: the sidebar and content share one page canvas and one scrollbar. */
+/* Desktop: the sidebar stays in the viewport and scrolls independently of the page content. */
 @media (min-width:769px){
   body{display:flex;align-items:stretch}
   body:not(.side-collapsed){padding-left:0}
   body:not(.side-collapsed) .side{
-    position:relative;
+    position:sticky;
     left:auto;
-    top:auto;
+    top:0;
     bottom:auto;
-    z-index:auto;
+    z-index:5;
+    align-self:flex-start;
     flex:0 0 345px;
     width:345px;
-    height:auto;
-    min-height:100vh;
+    height:100vh;
+    min-height:0;
+    max-height:100vh;
     transform:none;
-    overflow:visible;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
     background:transparent;
     border-right:1px solid rgba(255,255,255,.085);
     box-shadow:none;
@@ -52,7 +56,7 @@
 .menu-bars{display:flex;flex-direction:column;justify-content:center;gap:4px;width:18px;height:14px}
 .menu-bars>span{display:block;width:100%;height:2px;border-radius:2px;background:currentColor}
 
-/* 侧栏跟随正文滚动；仅移动端抽屉在超长时内部滚动，滚动条轨道和两端按钮透明/隐藏 */
+/* 侧栏独立于正文滚动；内容超长时内部滚动，滚动条轨道和两端按钮透明/隐藏 */
 .side{scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb,99,217,155),.32) transparent;-ms-overflow-style:none}
 .side::-webkit-scrollbar{width:6px;height:6px;background:transparent}
 .side::-webkit-scrollbar-track,.side::-webkit-scrollbar-corner{background:transparent;border:0}
