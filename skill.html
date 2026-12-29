@@ -185,6 +185,20 @@ footer a{color:#a99fd9}
 .side .side-link.active{background:linear-gradient(90deg,#3f7fd6,#2b5fb5);color:#fff;font-weight:600}
 .side .side-link .sub{display:block;font-size:11px;color:#fff;margin-top:2px}
 .side .side-link .side-ico{width:20px;height:20px;border-radius:4px;vertical-align:-4px;margin-right:6px}
+.side-battle-group{margin-bottom:8px}
+.side-battle-group>.side-link{margin-bottom:0}
+.side .side-submenu{margin-top:6px}
+.side .side-submenu summary{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 16px;color:#c9c3d9;font-size:12.5px;font-weight:600;line-height:1.5;list-style:none;cursor:pointer;user-select:none;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.065);border-radius:10px}
+.side .side-submenu summary::-webkit-details-marker{display:none}
+.side .side-submenu summary::after{content:"›";margin-left:auto;color:var(--gold);font-size:20px;line-height:1;font-weight:400;transform:translateY(-1px);transition:transform .2s ease}
+.side .side-submenu[open] summary::after{transform:rotate(90deg)}
+.side .side-submenu summary:hover{background:rgba(140,195,255,.10);color:#fff}
+.side .side-submenu-links{display:grid;gap:2px;margin:6px 0 0 15px;padding:4px 0 4px 11px;border-left:1px solid rgba(217,178,106,.25)}
+.side .side-submenu-links a{display:flex;align-items:center;gap:8px;padding:7px 9px;color:#bdb5d2;font-size:13px;line-height:1.45;text-decoration:none;border-radius:8px}
+.side .side-submenu-links a::before{content:"";width:5px;height:5px;flex:0 0 auto;border-radius:50%;background:#6e6683}
+.side .side-submenu-links a:hover{color:#fff;background:rgba(140,195,255,.10)}
+.side .side-submenu-links a:hover::before{background:#c4b8df}
+.side .side-submenu summary:focus-visible,.side .side-submenu-links a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .side-open{position:fixed;left:10px;top:10px;z-index:90;width:40px;height:40px;border-radius:10px;border:1px solid var(--panel-border);background:rgba(20,17,32,.9);color:var(--gold);font-size:18px;cursor:pointer;display:block}
 body.side-collapsed .side-open{display:flex}
 body:not(.side-collapsed) .side-open{display:none}
@@ -204,7 +218,20 @@ body:not(.side-collapsed) .side-open{display:none}
   <a class="side-link" href="monsters.html">怪物数值查询<span class="sub">主线 Quest / 塔 Tower</span></a>
   <a class="side-link" href="openpvp.html">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
   <a class="side-link active" href="skill.html">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
-  <a class="side-link" href="battle.html">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></a>
+  <div class="side-battle-group">
+    <a class="side-link" href="battle.html">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></a>
+    <details class="side-submenu">
+      <summary>战斗目录</summary>
+      <div class="side-submenu-links">
+        <a href="battle.html#bm-order">行动顺序</a>
+        <a href="battle.html#bm-damage">伤害</a>
+        <a href="battle.html#bm-hit">命中与暴击</a>
+        <a href="battle.html#bm-debuff">弱化效果的赋予</a>
+        <a href="battle.html#bm-target">随机攻击的选中倾向</a>
+        <a href="battle.html#bm-constants">各等级常数</a>
+      </div>
+    </details>
+  </div>
   <div class="side-split">
     <a class="side-link" href="art.html" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室<span class="sub">完整播放器页</span></a>
     <button type="button" class="side-link side-quick" onclick="MMPlayer.startFirst()" title="在当前页打开迷你播放器，播放第一首">▶ 快速播放<span class="sub">顶栏小播放器</span></button>
