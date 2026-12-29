@@ -273,6 +273,14 @@ section[id]{scroll-margin-top:16px}
 .modal-btns{display:flex;gap:8px;justify-content:flex-end}
 .modal-btns button{background:linear-gradient(90deg,#7c6cf0,#5b4fd6);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
 .modal-btns button.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--panel-border)}
+/* 当前卡池秘仪：按角色列出的秘仪属性矩阵 */
+.coll-table{min-width:980px;font-size:12px}
+.coll-table th,.coll-table td{padding:6px 3px;text-align:center;white-space:nowrap}
+.coll-table thead th{font-size:11px;line-height:1.3;white-space:normal;min-width:34px;padding:7px 3px}
+.coll-table th:nth-child(1),.coll-table td:nth-child(1){text-align:left;min-width:120px;white-space:nowrap}
+.coll-table th:nth-child(2),.coll-table td:nth-child(2){min-width:46px}
+.coll-table .coll-dot{color:var(--warm);font-size:13px;line-height:1}
+.coll-table .coll-id{color:var(--muted);font-variant-numeric:tabular-nums}
 </style>
 <link rel="stylesheet" href="sidebar-layout.css?v=20261229-theme6">
 <link rel="stylesheet" href="theme.css?v=20261229-3">
@@ -326,12 +334,17 @@ section[id]{scroll-margin-top:16px}
     <div class="table-wrap usage-wrap" id="tbl-usage"></div>
   </section>
 
-  <section class="card" id="sec-overview">
-    <h2>MMT 卡池 · 最新总览</h2>
-    <div class="table-wrap" id="tbl-overview"></div>
-  </section>
+<section class="card" id="sec-overview">
+  <h2>MMT 卡池 · 最新总览</h2>
+  <div class="table-wrap" id="tbl-overview"></div>
+</section>
 
-  <section class="card" id="sec-elements">
+<section class="card" id="sec-collections">
+  <h2>当前卡池秘仪</h2>
+  <div class="table-wrap" id="tbl-collections"></div>
+</section>
+
+<section class="card" id="sec-elements">
     <h2>MMT 卡池 · 属性限定记录</h2>
     <div class="table-wrap" id="tbl-elements"></div>
   </section>
@@ -354,6 +367,7 @@ const DATA_CARD0 = "data/card0.json";
 const DATA_USAGE = "data/usage.json";
 const DATA_CHAR_ATTR = "data/char_attr.json";
 const DATA_CURRENT_POOLS = "data/current_pools.json";
+const DATA_CURRENT_COLLECTIONS = "data/current_collections.json";
 const ICON_BASE = "https://mentemori.icu/assets/CHR_";
 const ICON_SUFFIX = "_00_s.png";
 
@@ -546,9 +560,28 @@ function twoLineNames(s){
 function renderOverview(ov){
   let body = "";
   for (const r of ov){
+    if (r.name === "新星辰"){
+      /* 新星辰名字合并“最新卡池/上个卡池/即将或已过期~”三列，六人名字一行对齐 */
+      body += "<tr>"
+        + '<td class="cell-name">' + esc(r.name) + "</td>"
+        + '<td colspan="3">' + twoLineNames(r.latest) + "</td>"
+        + iconsCell(r.ids)
+        + "</tr>";
+      continue;
+    }
+    if (r.name === "#3"){
+      /* #3 的星辰编号合并“最新卡池/上个卡池”两列 */
+      body += "<tr>"
+        + '<td class="cell-name">' + esc(r.name) + "</td>"
+        + '<td colspan="2">' + esc(r.latest) + "</td>"
+        + "<td>" + esc(r.upcoming) + "</td>"
+        + iconsCell(r.ids)
+        + "</tr>";
+      continue;
+    }
     body += "<tr>"
       + '<td class="cell-name">' + esc(r.name) + "</td>"
-      + "<td>" + (r.name === "新星辰" ? twoLineNames(r.latest) : esc(r.latest)) + "</td>"
+      + "<td>" + esc(r.latest) + "</td>"
       + "<td>" + esc(r.prev) + "</td>"
       + "<td>" + esc(r.upcoming) + "</td>"
       + iconsCell(r.ids)
@@ -769,9 +802,9 @@ function readCache(){
     return obj;
   }catch(e){ return null; }
 }
-function writeCache(card0, usage, pools){
+function writeCache(card0, usage, pools, collections){
   try{
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), card0: card0, usage: usage, pools: pools || null }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), card0: card0, usage: usage, pools: pools || null, collections: collections || null }));
   }catch(e){ /* 隐私模式等场景忽略 */ }
 }
 function lastRefreshTs(){
@@ -826,8 +859,13 @@ function validateUsage(text){
   if (!data || !data.table || !Array.isArray(data.table.rows)) throw new Error("使用率表结构不符合预期");
   return data;
 }
-function applyCurrentPools(t, pools){
+function applyCurrentPools(t, pools, sheetNames){
   if (!pools || !pools.new || !pools.rerun || !pools.star) return t;
+  const sheetName = (id, fallback) => {
+    const s = String(id);
+    const n = sheetNames && (sheetNames[s] || sheetNames[String(Number(s))]);
+    return n || fallback || "";
+  };
   const pad6 = a => {
     const out = (a || []).map(x => String(x)).slice(0, 6);
     while (out.length < 6) out.push("");
@@ -841,10 +879,16 @@ function applyCurrentPools(t, pools){
   const newIds = (nw.ids || []).map(String);
   const rerunIds = (rr.ids || []).map(String);
   const starIds = (st.ids || []).map(String);
+  const newNames = newIds.map((id, i) => sheetName(id, (nw.names || [])[i]));
+  const rerunCount = (rr.names || []).length || 1;
+  const rerunNames = rerunIds.slice(0, rerunCount).map((id, i) => sheetName(id, (rr.names || [])[i]));
+  const rerunPrev = rerunIds[1] ? sheetName(rerunIds[1], rr.prev) : (rr.prev || "");
+  const rerunUpcoming = rerunIds[2] ? sheetName(rerunIds[2], rr.upcoming) : (rr.upcoming || "");
+  const starNames = starIds.map((id, i) => sheetName(id, (st.names || [])[i]));
   t.overview = [
-    { name: "新角色", latest: (nw.names || []).join("、"), prev: "", upcoming: "", ids: pad6(newIds) },
-    { name: "新复刻", latest: (rr.names || []).join("、"), prev: rr.prev || "", upcoming: rr.upcoming || "", ids: pad6(rerunIds) },
-    { name: "新星辰", latest: (st.names || []).join(" "), prev: "", upcoming: "", ids: pad6(starIds) },
+    { name: "新角色", latest: newNames.filter(Boolean).join("、"), prev: "", upcoming: "", ids: pad6(newIds) },
+    { name: "新复刻", latest: rerunNames.filter(Boolean).join("、"), prev: rerunPrev || "", upcoming: rerunUpcoming || "", ids: pad6(rerunIds) },
+    { name: "新星辰", latest: starNames.filter(Boolean).join(" "), prev: "", upcoming: "", ids: pad6(starIds) },
     { name: "#1", latest: newIds.join(" "), prev: "", upcoming: "新池-" + md(nw.start), ids: pad6(newIds) },
     { name: "#2", latest: rerunIds.join(" "), prev: "", upcoming: "新池-" + md(rr.start), ids: pad6(rerunIds) },
     { name: "#3", latest: starIds.join(" "), prev: "", upcoming: "新池-" + md(st.start), ids: pad6(starIds) }
@@ -860,14 +904,51 @@ async function fetchCurrentPools(){
   }catch(e){}
   return null;
 }
-function applyAll(card0Text, usageText, pools){
+async function fetchCurrentCollections(){
+  try{
+    const r = await fetch(DATA_CURRENT_COLLECTIONS);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (d && Array.isArray(d.columns) && Array.isArray(d.rows)) return d;
+  }catch(e){}
+  return null;
+}
+function renderCollections(data, sheetNames){
+  const el = document.getElementById("tbl-collections");
+  if (!el) return;
+  if (!data || !Array.isArray(data.columns) || !Array.isArray(data.rows) || !data.rows.length){
+    el.innerHTML = '<div class="empty">暂无当前卡池秘仪数据</div>';
+    return;
+  }
+  const sheetName = (id, fallback) => {
+    const s = String(id);
+    const n = sheetNames && (sheetNames[s] || sheetNames[String(Number(s))]);
+    return n || fallback || ("角色" + s);
+  };
+  const columns = data.columns.map(c => c === "物魔防御穿透" ? "物魔防穿" : c);
+  let head = "<tr><th>角色</th><th>属性</th>" + columns.map(c => "<th>" + esc(c) + "</th>").join("") + "<th>角色编号</th></tr>";
+  let body = "";
+  for (const r of data.rows){
+    const attrs = new Set((r.attrs || []).map(Number));
+    body += "<tr>"
+      + '<td class="cell-name">' + esc(sheetName(r.id)) + "</td>"
+      + "<td>" + esc(r.element || "") + "</td>"
+      + columns.map((_, i) => "<td>" + (attrs.has(i) ? '<span class="coll-dot">●</span>' : "") + "</td>").join("")
+      + '<td class="coll-id">' + esc(String(r.id)) + "</td>"
+      + "</tr>";
+  }
+  el.innerHTML = '<table class="coll-table"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
+}
+function applyAll(card0Text, usageText, pools, collections){
   const card0 = validateCard0(card0Text);
   const usage = validateUsage(usageText);
-  const t = applyCurrentPools(computeCardTables(card0.table.rows), pools);
+  const sheetNames = nameMapOf(card0.table.rows);
+  const t = applyCurrentPools(computeCardTables(card0.table.rows), pools, sheetNames);
   renderOverview(t.overview);
+  renderCollections(collections, sheetNames);
   renderElements(t.elements);
   usageState = computeUsage(usage);
-  usageState.names = nameMapOf(card0.table.rows);
+  usageState.names = sheetNames;
   if (!selectedDay || !usageState.perDay[selectedDay]){
     selectedDay = usageState.days.length ? usageState.days[0].c : null;
   }
@@ -876,6 +957,7 @@ function applyAll(card0Text, usageText, pools){
 function showLoading(){
   const html = '<div class="loading"><span class="spinner"></span><br>正在在线读取并计算…</div>';
   document.getElementById("tbl-overview").innerHTML = html;
+  document.getElementById("tbl-collections").innerHTML = html;
   document.getElementById("tbl-elements").innerHTML = html;
   document.getElementById("tbl-usage").innerHTML = html;
 }
@@ -887,7 +969,8 @@ async function load(force){
     if (cache && isCacheFresh(cache.ts)){
       try{
         const pools = await fetchCurrentPools() || cache.pools || null;
-        applyAll(cache.card0, cache.usage, pools);
+        const collections = await fetchCurrentCollections() || cache.collections || null;
+        applyAll(cache.card0, cache.usage, pools, collections);
         const mins = Math.max(1, Math.round((Date.now() - cache.ts) / 60000));
         setCacheBadge("缓存：" + fmtClock(cache.ts) + " 读取，已用 " + mins + " 分钟", "cache-ok");
         // 页面读取时间已改为显示 actions 缓存时间
@@ -901,19 +984,21 @@ async function load(force){
   let lastErr = null;
   for (let attempt = 1; attempt <= 4; attempt++){
     try{
-      let card0Text, usageText, pools = null, fromGithub = true;
+      let card0Text, usageText, pools = null, collections = null, fromGithub = true;
       try{
         card0Text = await fetchJson(DATA_CARD0);
         usageText = await fetchJson(DATA_USAGE);
         pools = await fetchCurrentPools();
+        collections = await fetchCurrentCollections();
       }catch(e){
         fromGithub = false;
         card0Text = await fetchJson(CARD0_URL);
         usageText = await fetchJson(USAGE_URL);
         pools = await fetchCurrentPools();
+        collections = await fetchCurrentCollections();
       }
-      applyAll(card0Text, usageText, pools);
-      writeCache(card0Text, usageText, pools);
+      applyAll(card0Text, usageText, pools, collections);
+      writeCache(card0Text, usageText, pools, collections);
       setCacheBadge(fromGithub ? "缓存：GitHub 服务器（刚刚更新）" : "缓存：直接读取 Google（GitHub 缓存未就绪）", "cache-ok");
       // 页面读取时间已改为显示 actions 缓存时间
       return;
@@ -930,7 +1015,8 @@ async function load(force){
   if (cache){
     try{
       const pools = await fetchCurrentPools() || cache.pools || null;
-      applyAll(cache.card0, cache.usage, pools);
+      const collections = await fetchCurrentCollections() || cache.collections || null;
+      applyAll(cache.card0, cache.usage, pools, collections);
       setCacheBadge("在线读取失败，显示缓存（" + fmtClock(cache.ts) + "）", "cache-warn");
       // 页面读取时间已改为显示 actions 缓存时间
       return;
@@ -940,6 +1026,7 @@ async function load(force){
     '<div class="error">❌ 在线读取失败：' + esc(lastErr ? lastErr.message : "未知错误")
     + '<br>已自动重试 4 次仍未成功。请确认：① 表格已开启“知道链接的任何人可查看”；② 页面需通过 http(s) 访问（如 GitHub Pages 或本地服务器），不能直接用 file:// 打开；③ 稍后再点“刷新数据”。</div>';
   document.getElementById("tbl-overview").innerHTML = "";
+  document.getElementById("tbl-collections").innerHTML = "";
   document.getElementById("tbl-elements").innerHTML = "";
   setCacheBadge("缓存：无", "");
   // 页面读取时间已改为显示 actions 缓存时间
