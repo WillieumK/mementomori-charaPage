@@ -20,6 +20,30 @@
   }
   body.side-collapsed .side{display:none}
   body:not(.side-collapsed) .wrap{flex:1 1 0;min-width:0;max-width:none;margin:0}
+  /* 大标题贴顶：去掉正文区和页头的顶部留白 */
+  .wrap{padding-top:0}
+  header.top{padding-top:0}
+  /* 音乐播放中顶栏迷你播放条出现时，给标题让出高度，避免重叠 */
+  body:has(#mmbar) .wrap{padding-top:64px}
+  /* 原本的居中限宽列改为从侧栏右侧开始铺满，右侧留白由下面的媒体查询统一控制 */
+  body:not(.side-collapsed) .mech-main,
+  body:not(.side-collapsed) .player-card{max-width:none;margin-left:0;margin-right:0}
+}
+/* 未启用右侧留白的桌面宽度：页头左右留出图标/菜单按钮的避让空间 */
+@media (min-width:769px) and (max-width:1359px){
+  header.top{padding-left:96px;padding-right:96px}
+}
+/* 宽屏：正文从侧栏右侧起，右侧留出与左侧栏等宽（345px）的空白 */
+@media (min-width:1360px){
+  body:not(.side-collapsed) .wrap{padding-right:345px}
+  /* 竞技场展开队伍详情后恢复满宽，右侧不再留空 */
+  body:not(.side-collapsed):has(#sec-rank.split) .wrap{padding-right:20px}
+}
+/* 中等宽屏：右侧留白占位后标题可用宽度变窄，略缩字号保持大标题单行 */
+@media (min-width:1360px) and (max-width:1599px){
+  header.top{padding-left:0;padding-right:0}
+  header.top h1{font-size:27px;gap:12px}
+  header.top h1 .logo{width:38px;height:38px}
 }
 
 /* Shared sidebar controls. */
@@ -28,8 +52,17 @@
 .menu-bars{display:flex;flex-direction:column;justify-content:center;gap:4px;width:18px;height:14px}
 .menu-bars>span{display:block;width:100%;height:2px;border-radius:2px;background:currentColor}
 
+/* 侧栏跟随正文滚动；仅移动端抽屉在超长时内部滚动，滚动条轨道和两端按钮透明/隐藏 */
+.side{scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb,99,217,155),.32) transparent;-ms-overflow-style:none}
+.side::-webkit-scrollbar{width:6px;height:6px;background:transparent}
+.side::-webkit-scrollbar-track,.side::-webkit-scrollbar-corner{background:transparent;border:0}
+.side::-webkit-scrollbar-thumb{background:rgba(var(--accent-rgb,99,217,155),.32);border:0;border-radius:999px}
+.side::-webkit-scrollbar-thumb:hover{background:rgba(var(--accent-rgb,99,217,155),.5)}
+.side::-webkit-scrollbar-button{display:none;width:0;height:0}
+
 @media (max-width:768px){
   .side{width:min(345px,88vw)}
+  header.top{padding-top:52px}
 }
 @media (max-width:360px){
   .side .side-title{font-size:16px;letter-spacing:.2px;padding:10px 8px}
