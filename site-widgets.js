@@ -2,6 +2,97 @@
   "use strict";
   var GROUP = "794670182";
   var BILI_URL = "https://space.bilibili.com/51251981";
+  var SIDE_KEY = "mmtm-side-ui-v1";
+  function readSideState(){
+    try{
+      var v = JSON.parse(localStorage.getItem(SIDE_KEY));
+      return v && typeof v === "object" ? v : null;
+    }catch(e){ return null; }
+  }
+  function initSideState(){
+    var side = document.getElementById("side");
+    if (!side) return;
+    var mask = document.getElementById("side-mask");
+    function isMobile(){ return window.matchMedia("(max-width:768px)").matches; }
+    function isOpen(){
+      return isMobile() ? side.classList.contains("open") : !document.body.classList.contains("side-collapsed");
+    }
+    function writeState(open, scroll){
+      try{
+        var prev = readSideState() || {};
+        prev.open = open;
+        prev.scroll = Math.round(scroll);
+        localStorage.setItem(SIDE_KEY, JSON.stringify(prev));
+      }catch(e){}
+    }
+    function save(){
+      var open = isOpen();
+      if (!open){
+        var st = readSideState();
+        if (st && typeof st.scroll === "number" && isFinite(st.scroll)){
+          writeState(false, st.scroll);
+          return;
+        }
+      }
+      writeState(open, side.scrollTop);
+    }
+    var state = readSideState();
+    if (state){
+      if (typeof state.open === "boolean"){
+        if (state.open){
+          side.classList.add("open");
+          document.body.classList.remove("side-collapsed");
+          if (mask && isMobile()) mask.classList.add("show");
+        } else {
+          side.classList.remove("open");
+          document.body.classList.add("side-collapsed");
+          if (mask) mask.classList.remove("show");
+        }
+      }
+      if (typeof state.scroll === "number" && isFinite(state.scroll)){
+        var target = Math.max(0, state.scroll);
+        side.scrollTop = target;
+        requestAnimationFrame(function(){ side.scrollTop = target; });
+      }
+    }
+    var raf = null;
+    side.addEventListener("scroll", function(){
+      if (raf != null) return;
+      raf = requestAnimationFrame(function(){ raf = null; save(); });
+    }, { passive:true });
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState === "hidden") save();
+    });
+    if (typeof window.toggleSide === "function" && !window.toggleSide.__mmtmSideWrapped){
+      var orig = window.toggleSide;
+      var wrapped = function(){
+        var prevScroll = side.scrollTop;
+        var wasOpen = isOpen();
+        var r = orig.apply(this, arguments);
+        var nowOpen = isOpen();
+        if (nowOpen !== wasOpen){
+          if (!nowOpen){
+            /* 收起时元素变为 display:none 会把 scrollTop 清零，这里保存收起前的位置 */
+            writeState(false, prevScroll);
+          } else {
+            var st = readSideState();
+            var target = (st && typeof st.scroll === "number" && isFinite(st.scroll)) ? Math.max(0, st.scroll) : prevScroll;
+            side.scrollTop = target;
+            writeState(true, side.scrollTop);
+          }
+        } else if (!nowOpen){
+          var st2 = readSideState();
+          writeState(false, (st2 && typeof st2.scroll === "number") ? st2.scroll : prevScroll);
+        } else {
+          save();
+        }
+        return r;
+      };
+      wrapped.__mmtmSideWrapped = true;
+      window.toggleSide = wrapped;
+    }
+  }
   function initSideWheel(){
     var side = document.getElementById("side");
     if (!side) return;
@@ -18,6 +109,8 @@
     }, { passive:false });
   }
   function init(){
+    initSideState();
+    initSideWheel();
     if (document.getElementById("site-links")) return;
     var wrap = document.createElement("div");
     wrap.id = "site-links";
@@ -65,7 +158,6 @@
     }
     var btn = document.getElementById("site-qq-copy");
     if (btn) btn.addEventListener("click", copyGroup);
-    initSideWheel();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
