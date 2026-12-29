@@ -353,6 +353,7 @@ const USAGE_URL = "https://docs.google.com/spreadsheets/d/" + USAGE_SHEET_ID + "
 const DATA_CARD0 = "data/card0.json";
 const DATA_USAGE = "data/usage.json";
 const DATA_CHAR_ATTR = "data/char_attr.json";
+const DATA_CURRENT_POOLS = "data/current_pools.json";
 const ICON_BASE = "https://mentemori.icu/assets/CHR_";
 const ICON_SUFFIX = "_00_s.png";
 
@@ -768,9 +769,9 @@ function readCache(){
     return obj;
   }catch(e){ return null; }
 }
-function writeCache(card0, usage){
+function writeCache(card0, usage, pools){
   try{
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), card0: card0, usage: usage }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), card0: card0, usage: usage, pools: pools || null }));
   }catch(e){ /* 隐私模式等场景忽略 */ }
 }
 function lastRefreshTs(){
@@ -825,10 +826,44 @@ function validateUsage(text){
   if (!data || !data.table || !Array.isArray(data.table.rows)) throw new Error("使用率表结构不符合预期");
   return data;
 }
-function applyAll(card0Text, usageText){
+function applyCurrentPools(t, pools){
+  if (!pools || !pools.new || !pools.rerun || !pools.star) return t;
+  const pad6 = a => {
+    const out = (a || []).map(x => String(x)).slice(0, 6);
+    while (out.length < 6) out.push("");
+    return out;
+  };
+  const md = s => {
+    const m = String(s || "").match(/^\d{4}-(\d{2})-(\d{2})/);
+    return m ? m[1] + "/" + m[2] : "";
+  };
+  const nw = pools.new, rr = pools.rerun, st = pools.star;
+  const newIds = (nw.ids || []).map(String);
+  const rerunIds = (rr.ids || []).map(String);
+  const starIds = (st.ids || []).map(String);
+  t.overview = [
+    { name: "新角色", latest: (nw.names || []).join("、"), prev: "", upcoming: "", ids: pad6(newIds) },
+    { name: "新复刻", latest: (rr.names || []).join("、"), prev: rr.prev || "", upcoming: rr.upcoming || "", ids: pad6(rerunIds) },
+    { name: "新星辰", latest: (st.names || []).join(" "), prev: "", upcoming: "", ids: pad6(starIds) },
+    { name: "#1", latest: newIds.join(" "), prev: "", upcoming: "新池-" + md(nw.start), ids: pad6(newIds) },
+    { name: "#2", latest: rerunIds.join(" "), prev: "", upcoming: "新池-" + md(rr.start), ids: pad6(rerunIds) },
+    { name: "#3", latest: starIds.join(" "), prev: "", upcoming: "新池-" + md(st.start), ids: pad6(starIds) }
+  ];
+  return t;
+}
+async function fetchCurrentPools(){
+  try{
+    const r = await fetch(DATA_CURRENT_POOLS);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (d && d.new && d.rerun && d.star) return d;
+  }catch(e){}
+  return null;
+}
+function applyAll(card0Text, usageText, pools){
   const card0 = validateCard0(card0Text);
   const usage = validateUsage(usageText);
-  const t = computeCardTables(card0.table.rows);
+  const t = applyCurrentPools(computeCardTables(card0.table.rows), pools);
   renderOverview(t.overview);
   renderElements(t.elements);
   usageState = computeUsage(usage);
@@ -851,7 +886,8 @@ async function load(force){
     const cache = readCache();
     if (cache && isCacheFresh(cache.ts)){
       try{
-        applyAll(cache.card0, cache.usage);
+        const pools = await fetchCurrentPools() || cache.pools || null;
+        applyAll(cache.card0, cache.usage, pools);
         const mins = Math.max(1, Math.round((Date.now() - cache.ts) / 60000));
         setCacheBadge("缓存：" + fmtClock(cache.ts) + " 读取，已用 " + mins + " 分钟", "cache-ok");
         // 页面读取时间已改为显示 actions 缓存时间
@@ -865,17 +901,19 @@ async function load(force){
   let lastErr = null;
   for (let attempt = 1; attempt <= 4; attempt++){
     try{
-      let card0Text, usageText, fromGithub = true;
+      let card0Text, usageText, pools = null, fromGithub = true;
       try{
         card0Text = await fetchJson(DATA_CARD0);
         usageText = await fetchJson(DATA_USAGE);
+        pools = await fetchCurrentPools();
       }catch(e){
         fromGithub = false;
         card0Text = await fetchJson(CARD0_URL);
         usageText = await fetchJson(USAGE_URL);
+        pools = await fetchCurrentPools();
       }
-      applyAll(card0Text, usageText);
-      writeCache(card0Text, usageText);
+      applyAll(card0Text, usageText, pools);
+      writeCache(card0Text, usageText, pools);
       setCacheBadge(fromGithub ? "缓存：GitHub 服务器（刚刚更新）" : "缓存：直接读取 Google（GitHub 缓存未就绪）", "cache-ok");
       // 页面读取时间已改为显示 actions 缓存时间
       return;
@@ -891,7 +929,8 @@ async function load(force){
   const cache = readCache();
   if (cache){
     try{
-      applyAll(cache.card0, cache.usage);
+      const pools = await fetchCurrentPools() || cache.pools || null;
+      applyAll(cache.card0, cache.usage, pools);
       setCacheBadge("在线读取失败，显示缓存（" + fmtClock(cache.ts) + "）", "cache-warn");
       // 页面读取时间已改为显示 actions 缓存时间
       return;
