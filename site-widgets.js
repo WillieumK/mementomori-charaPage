@@ -2,6 +2,21 @@
   "use strict";
   var GROUP = "794670182";
   var BILI_URL = "https://space.bilibili.com/51251981";
+  function initSideWheel(){
+    var side = document.getElementById("side");
+    if (!side) return;
+    side.addEventListener("wheel", function(e){
+      /* 触屏/窄屏抽屉保持原生行为；桌面端把滚轮完全隔离在侧栏内 */
+      if (window.matchMedia("(max-width:768px)").matches || e.ctrlKey || !e.deltaY) return;
+      if (side.scrollHeight <= side.clientHeight + 1){
+        e.preventDefault();
+        return;
+      }
+      var atTop = side.scrollTop <= 0;
+      var atBottom = side.scrollTop + side.clientHeight >= side.scrollHeight - 1;
+      if ((e.deltaY < 0 && atTop) || (e.deltaY > 0 && atBottom)) e.preventDefault();
+    }, { passive:false });
+  }
   function init(){
     if (document.getElementById("site-links")) return;
     var wrap = document.createElement("div");
@@ -50,6 +65,7 @@
     }
     var btn = document.getElementById("site-qq-copy");
     if (btn) btn.addEventListener("click", copyGroup);
+    initSideWheel();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

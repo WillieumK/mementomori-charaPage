@@ -18,6 +18,8 @@
     overflow-x:hidden;
     overflow-y:auto;
     overscroll-behavior:contain;
+    /* 底部留半页空白，最下面的菜单项也能滚到视口中部 */
+    padding-bottom:50vh;
     background:transparent;
     border-right:1px solid rgba(255,255,255,.085);
     box-shadow:none;
