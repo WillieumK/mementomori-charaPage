@@ -99,6 +99,19 @@ def valid_text(tmap, key):
     return val
 
 
+def skill_desc_text(tmap, sid, info, prefix, allow_fallback):
+    """取技能描述；个别 Ex2 条目的 DescriptionKey 是 '*'，但按 SkillId+OrderNumber
+    命名的本地化键（如 PassiveSkillDescription420044）仍有正确译文，此时回退到该键。
+    仅对已有正式技能名的技能回退，避免把名称为占位 * 的隐藏 Ex2 子技能当成新技能显示。"""
+    desc = valid_text(tmap, info.get("DescriptionKey"))
+    if desc or not allow_fallback:
+        return desc
+    order = info.get("OrderNumber")
+    if order is None:
+        return ""
+    return valid_text(tmap, "%s%s%s" % (prefix, sid, order))
+
+
 def change_lines(base_list, bat_list):
     out = []
     for info in (base_list or []):
@@ -160,25 +173,27 @@ def main():
     active = load("ActiveSkillMB.json")
     for s in active:
         sid = s["Id"]
+        name = valid_text(tmap, s.get("NameKey"))
         d = []
         for info in s.get("ActiveSkillInfos") or []:
-            desc = valid_text(tmap, info.get("DescriptionKey"))
+            desc = skill_desc_text(tmap, sid, info, "ActiveSkillDescription", bool(name))
             if desc:
                 d.append([info.get("CharacterLevel", 0), desc])
         if not d:
             continue
         skill_map["a_%d" % sid] = {
-            "n": valid_text(tmap, s.get("NameKey")) or ("技能%d" % sid),
+            "n": name or ("技能%d" % sid),
             "cd": s.get("SkillMaxCoolTime", 0),
             "d": d,
         }
     passive = load("PassiveSkillMB.json")
     for s in passive:
         sid = s["Id"]
+        name = valid_text(tmap, s.get("NameKey"))
         d = []
         cd = 0
         for info in s.get("PassiveSkillInfos") or []:
-            desc = valid_text(tmap, info.get("DescriptionKey"))
+            desc = skill_desc_text(tmap, sid, info, "PassiveSkillDescription", bool(name))
             subs = info.get("PassiveSubSetSkillInfos") or []
             if subs and not cd:
                 cd = subs[0].get("SkillMaxCoolTime", 0)
@@ -187,7 +202,7 @@ def main():
         if not d:
             continue
         skill_map["p_%d" % sid] = {
-            "n": valid_text(tmap, s.get("NameKey")) or ("技能%d" % sid),
+            "n": name or ("技能%d" % sid),
             "cd": cd,
             "d": d,
         }
