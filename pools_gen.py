@@ -7,7 +7,6 @@
 - 星辰：GachaSelectListMB 中 GachaSelectListType=3，取 NewCharacterIdList
 """
 import json
-from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -19,15 +18,15 @@ JST = timezone(timedelta(hours=9))
 PLACEHOLDER_YEAR = 2099
 
 ELEMENT_NAME = {1: "忧蓝", 2: "业红", 3: "苍翠", 4: "流金", 5: "天光", 6: "幽冥"}
-# 秘仪属性列，规则同桌面工具《秘仪属性表.py》，按用户要求“物魔防御穿透”写作“物魔防穿”
+# 秘仪属性列顺序按用户要求排列；去掉“值”字，“物魔防御穿透”写作“物魔防穿”
 ATTR_COLUMNS = [
     ("伤害反弹", ("battle", 17)), ("吸血", ("battle", 18)), ("生命", ("battle", 1)),
+    ("暴击强化", ("battle", 9)), ("物暴降低", ("battle", 10)), ("魔暴降低", ("battle", 11)),
     ("力量", ("base", 1)), ("战技", ("base", 2)), ("魔力", ("base", 3)), ("耐力", ("base", 4)),
     ("攻击力", ("battle", 2)), ("防御力", ("battle", 13)), ("物防", ("battle", 3)), ("魔防", ("battle", 4)),
-    ("命中值", ("battle", 5)), ("闪避值", ("battle", 6)), ("暴击值", ("battle", 7)), ("暴击抗性", ("battle", 8)),
-    ("暴击强化", ("battle", 9)), ("物暴降低", ("battle", 10)), ("魔暴降低", ("battle", 11)),
-    ("弱化命中", ("battle", 15)), ("弱化抵抗", ("battle", 16)), ("防御穿透", ("battle", 12)),
-    ("物魔防穿", ("battle", 14)),
+    ("命中", ("battle", 5)), ("闪避", ("battle", 6)), ("暴击", ("battle", 7)), ("暴击抗性", ("battle", 8)),
+    ("弱化命中", ("battle", 15)), ("弱化抵抗", ("battle", 16)),
+    ("防御穿透", ("battle", 12)), ("物魔防穿", ("battle", 14)),
 ]
 ATTR_COL_INDEX = {key: i for i, (_, key) in enumerate(ATTR_COLUMNS)}
 
@@ -150,7 +149,8 @@ def main():
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("current_pools.json:", out["new"]["names"], "|", out["rerun"]["names"], "|", out["star"]["names"])
 
-    # 当前卡池秘仪：按《秘仪属性表.py》规则，计算当前卡池角色拥有的秘仪属性并集
+    # 当前卡池秘仪：按“每个角色 × 每条秘仪”生成一行，不合并同一角色的多条秘仪属性。
+    # 每条秘仪用 CollectionLevel=3 的属性；第一个头像固定为当前卡池角色，其余头像为解锁所需角色。
     permanent_ids = {
         cid for cid, c in chars.items()
         if str(c.get("start_raw", "")).startswith("2020-01-01")
@@ -164,8 +164,7 @@ def main():
         if rec.get("CollectionLevel") == 3:
             levels[rec.get("CollectionId")] = rec
 
-    all_attrs = defaultdict(set)
-    four_attrs = defaultdict(set)
+    coll_list = []
     for coll in load("CharacterCollectionMB"):
         required = [cid for cid in (coll.get("RequiredCharacterIds") or []) if cid]
         if not required or all(cid in permanent_ids for cid in required):
@@ -182,12 +181,13 @@ def main():
                 col = ATTR_COL_INDEX.get(("battle", item.get("BattleParameterType")))
                 if col is not None:
                     attrs.add(col)
-        for cid in required:
-            if cid in permanent_ids or cid not in chars:
-                continue
-            all_attrs[cid].update(attrs)
-            if not has_dark_light:
-                four_attrs[cid].update(attrs)
+        coll_list.append({
+            "id": coll.get("Id"),
+            "required": required,
+            "has_dark_light": has_dark_light,
+            "attrs": attrs,
+        })
+    coll_list.sort(key=lambda c: c["id"])
 
     order = []
     for cid in out["new"]["ids"] + out["rerun"]["ids"] + out["star"]["ids"]:
@@ -196,12 +196,23 @@ def main():
     coll_rows = []
     for cid in order:
         elem = chars[cid]["element"]
-        attrs = all_attrs.get(cid, set()) if elem in (5, 6) else four_attrs.get(cid, set())
-        coll_rows.append({
-            "id": cid,
-            "element": ELEMENT_NAME.get(elem, str(elem)),
-            "attrs": sorted(attrs),
-        })
+        for coll in coll_list:
+            if cid not in coll["required"]:
+                continue
+            # 四色角色不获得需要天光/幽冥解锁的秘仪属性
+            if elem not in (5, 6) and coll["has_dark_light"]:
+                continue
+            others = list(coll["required"])
+            try:
+                others.remove(cid)
+            except ValueError:
+                pass
+            avatars = [cid] + others
+            coll_rows.append({
+                "char": cid,
+                "avatars": avatars[:4],
+                "attrs": sorted(coll["attrs"]),
+            })
     OUT_COLLECTIONS.write_text(
         json.dumps({"columns": [label for label, _ in ATTR_COLUMNS], "rows": coll_rows},
                    ensure_ascii=False, separators=(",", ":")),
