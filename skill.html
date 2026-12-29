@@ -487,8 +487,7 @@ function skillRows(sids, passive, plain){
 }
 function renderSkills(){
   const c = S.chars[selChar];
-  const rows = skillRows([c.nor], false, true)
-    + skillRows(c.act || [], false)
+  const rows = skillRows(c.act || [], false)
     + skillRows(c.pas || [], true);
   document.getElementById("pane-skills").innerHTML = rows
     ? '<div class="table-wrap"><table class="sk-table">'
