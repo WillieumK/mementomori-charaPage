@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="grove">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("mmtm-theme-v1");if(t==="grove"||t==="frost"||t==="paper")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <title>角色技能页 · MementoMori 数据</title>
 <link rel="icon" href="icon.png">
 <style>
@@ -203,20 +204,23 @@ body:not(.side-collapsed) .side-open{display:none}
 @media (min-width:769px){body:not(.side-collapsed) .side{transform:translateX(0)}body:not(.side-collapsed){padding-left:345px}}
 @media (max-width:768px){header.top{padding-top:52px}.wrap{padding:16px 10px 40px}header.top h1{font-size:20px;flex-wrap:wrap}h1 .logo{width:32px;height:32px}header.top .subtitle{font-size:13px}.toolbar{justify-content:flex-start}.char-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.char-cell .cico{max-width:48px}section.card{padding:14px 12px 18px}section.card h2{font-size:15px}.d-head .big-ico{width:64px;height:64px;flex:0 0 64px}.d-head .d-name{font-size:19px}}
 </style>
-<link rel="stylesheet" href="sidebar-layout.css?v=20261229-nav">
+<link rel="stylesheet" href="sidebar-layout.css?v=20261229-theme2">
+<link rel="stylesheet" href="theme.css?v=20261229-2">
 </head>
 <body>
 <div class="side-mask" id="side-mask" onclick="toggleSide(false)"></div>
 <nav class="side" id="side">
   <div class="side-head"><div class="side-title"><span class="cyl"></span>MementoMori 数据</div><button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏" aria-label="收起侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button></div>
-  <a class="side-link" href="index.html#sec-usage">巅峰使用率</a>
-  <a class="side-link" href="index.html#sec-overview">当期卡池记录</a>
-  <a class="side-link" href="index.html#sec-elements">属性轮档记录</a>
-  <a class="side-link" href="monsters.html">怪物数值查询</a>
-  <a class="side-link" href="openpvp.html">竞技场与巅峰详情</a>
-  <a class="side-link active" href="skill.html">角色技能页</a>
+  <button type="button" class="side-theme" id="theme-toggle" title="切换风格（当前：苍林琥珀）" aria-label="切换风格，当前：苍林琥珀"><span class="side-theme-label">风格</span><span class="side-theme-name">苍林琥珀</span><span class="side-theme-icon" aria-hidden="true">⟳</span></button>
+  <div class="side-divider" aria-hidden="true"></div>
+  <a class="side-link" href="index.html#sec-usage">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
+  <a class="side-link" href="index.html#sec-overview">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
+  <a class="side-link" href="index.html#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
+  <a class="side-link" href="monsters.html">怪物数值查询<span class="sub">主线 Quest / 塔 Tower</span></a>
+  <a class="side-link" href="openpvp.html">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
+  <a class="side-link active" href="skill.html">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
   <div class="side-battle-group">
-    <button type="button" class="side-link side-battle-toggle" aria-expanded="false" aria-controls="side-battle-toc" title="展开战斗目录">战斗机制与计算式</button>
+    <button type="button" class="side-link side-battle-toggle" aria-expanded="false" aria-controls="side-battle-toc" title="展开战斗目录">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></button>
     <div class="side-submenu-links" id="side-battle-toc" hidden>
       <a href="battle.html#bm-order">行动顺序</a>
       <a href="battle.html#bm-damage">伤害</a>
@@ -227,18 +231,9 @@ body:not(.side-collapsed) .side-open{display:none}
     </div>
   </div>
   <div class="side-split">
-    <a class="side-link" href="art.html" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室</a>
-    <button type="button" class="side-link side-quick" onclick="MMPlayer.startFirst()" title="在当前页打开迷你播放器，播放第一首">▶ 快速播放</button>
+    <a class="side-link" href="art.html" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室<span class="sub">完整播放器页</span></a>
+    <button type="button" class="side-link side-quick" onclick="MMPlayer.startFirst()" title="在当前页打开迷你播放器，播放第一首">▶ 快速播放<span class="sub">顶栏小播放器</span></button>
   </div>
-  <section class="side-card" aria-label="站长 B 站与 QQ 群">
-    <p class="side-card-title">时间轴的交错</p>
-    <a class="side-card-photo" href="https://space.bilibili.com/51251981" target="_blank" rel="noopener noreferrer" title="前往 B 站空间：时间轴的交错" aria-label="打开 B 站空间：时间轴的交错"><img src="bili-avatar.webp" alt="" width="604" height="606" loading="lazy" decoding="async"></a>
-    <div class="side-card-socials">
-      <a class="side-card-social" href="https://space.bilibili.com/51251981" target="_blank" rel="noopener noreferrer" title="前往 B 站空间：时间轴的交错" aria-label="打开 B 站空间：时间轴的交错"><img src="bili-icon.svg" alt="" width="30" height="30" decoding="async"></a>
-      <a class="side-card-social" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&amp;k=0JxJhww-hidNTcFVnoXd-Me_24ZoVzT_&amp;authKey=UljeXYoo6eWoCCq2EPu0O9dpQGDybMQZaI2r83JruACC9SbUFnY1OY16N45VyjET&amp;noverify=0&amp;group_code=794670182" target="_blank" rel="noopener noreferrer" title="点击链接加入群聊【珂朵莉&amp;MementoMori】" aria-label="打开 QQ 加群链接：珂朵莉和 MementoMori，群号 794670182"><img src="qq-icon.svg" alt="" width="30" height="30" decoding="async"></a>
-    </div>
-    <p class="side-card-group">mmtm群:794670182</p>
-  </section>
 </nav>
 <button class="side-open" id="side-open" onclick="toggleSide()" title="展开侧栏" aria-label="展开侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
 
@@ -537,7 +532,7 @@ function renderWeapon(){
   const descs = (w.desc || []).filter(Boolean);
   if (descs.length){
     html += '<div class="skill-block"><h3>LR 专武强化 · 技能描述</h3>'
-      + descs.map(d => '<div class="skill-card"><p style="white-space:pre-wrap;margin:0;font-size:13px;line-height:1.75;color:#dcd9e8">' + esc(d) + '</p></div>').join("")
+    + descs.map(d => '<div class="skill-card"><p style="white-space:pre-wrap;margin:0;font-size:13px;line-height:1.75;color:var(--soft)">' + esc(d) + '</p></div>').join("")
       + "</div>";
   }
   const rows = (w.ef || []).map(ef =>
@@ -570,7 +565,7 @@ function renderStat(){
     + '<div class="stat-box"><h4>四维分布（占比）</h4>' + fourHtml
     + '<div class="d-meta" style="color:var(--muted);font-size:12px;margin-top:10px">四维系数总和：' + c.g + '</div></div>'
     + '<div class="stat-box"><h4>总基础值计算</h4>' + potHtml
-    + '<div class="d-meta" style="color:var(--muted);font-size:12px;margin-top:10px">速度（不随等级）：<b style="color:#ffe9a8">' + c.spd + '</b></div></div>'
+    + '<div class="d-meta" style="color:var(--muted);font-size:12px;margin-top:10px">速度（不随等级）：<b style="color:var(--warm)">' + c.spd + '</b></div></div>'
     + '</div>'
     + '<div class="stat-box" style="margin-top:14px"><h4>初始战斗参数（原始值）</h4><div class="ibp-grid">' + (ibpHtml || '<div class="empty">无</div>') + '</div></div>';
   populateLevels();
@@ -628,7 +623,7 @@ function calcStat(){
   const g = c.g || 1;
   const rows = [["力量", c.m], ["战技", c.en], ["魔力", c.in], ["耐力", c.he]].map(([n, v]) => {
     const val = Math.round(total * v / g);
-    return '<div>' + n + ' <b style="color:#f1eef8">' + val.toLocaleString() + '</b>（' + ((v / g) * 100).toFixed(1) + '%）</div>';
+    return '<div>' + n + ' <b style="color:var(--heading)">' + val.toLocaleString() + '</b>（' + ((v / g) * 100).toFixed(1) + '%）</div>';
   }).join("");
   fourEl.innerHTML = rows;
 }
@@ -702,5 +697,6 @@ load(false);
   window.MMPlayer = { startFirst: function(){ play(0); }, play: play, close: closeMini, toggle: toggle };
 })();
 </script>
+<script src="theme-switch.js"></script>
 </body>
 </html>
