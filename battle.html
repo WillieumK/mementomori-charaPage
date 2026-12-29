@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MementoMori 战斗机制与计算式</title>
+<meta name="description" content="MementoMori 战斗机制中文整理：行动顺序与先手率、伤害公式、命中与暴击、弱化效果赋予、随机攻击选敌权重与各等级常数。">
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --bg:#0d0b14;
+  --panel:rgba(255,255,255,.045);
+  --panel-border:rgba(255,255,255,.09);
+  --gold:#d9b26a;
+  --accent:#7c6cf0;
+  --text:#e8e6f0;
+  --muted:#9a94ad;
+  --good:#78d9a6;
+  --tie:#d7b76f;
+  --loss:#9a86ef;
+  --soft:#cbc5d8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(124,108,240,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(217,178,106,.10), transparent 60%),
+    linear-gradient(180deg,#0d0b14 0%,#12101c 55%,#0a0910 100%);
+  background-attachment:fixed;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 20px 60px}
+
+header.top{
+  text-align:center;
+  padding:28px 20px 16px;
+  border-bottom:1px solid var(--panel-border);
+  margin-bottom:22px;
+}
+header.top h1{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  margin:0 0 12px;
+  font-size:32px;
+  letter-spacing:1px;
+}
+h1 .logo{
+  width:44px;
+  height:44px;
+  border-radius:10px;
+  display:inline-block;
+  vertical-align:middle;
+  box-shadow:0 0 18px rgba(217,178,106,.35);
+}
+h1 .title-grad{
+  background:linear-gradient(90deg,#f5e6c4,#d9b26a 45%,#a78bfa);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+header.top .subtitle{margin:0 auto 12px;color:#cbc5da;font-size:15px;line-height:1.85;max-width:780px}
+.hero-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 10px;color:var(--muted);font-size:12.5px}
+.hero-links a{color:#e6cc96;text-decoration:none;border-bottom:1px solid rgba(217,178,106,.4);padding-bottom:1px}
+.hero-links a:hover{color:#fff0ce;border-bottom-color:#fff0ce}
+.hero-links .sep{color:#635d76}
+.pipeline-scroll{overflow-x:auto;margin-top:17px;padding:0 2px 4px;scrollbar-width:thin}
+.pipeline{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  width:max-content;
+  min-width:100%;
+  color:#d7d0e2;
+  font-size:12.5px;
+  white-space:nowrap;
+}
+.pipeline .pipe-head{color:var(--gold);font-weight:700;letter-spacing:.4px}
+.pipeline .pipe-eq,.pipeline .pipe-op{color:var(--gold);font-family:"Cambria Math","Cambria",Georgia,serif;font-weight:700}
+.pipeline .pipe-term{padding:5px 10px;border:1px solid rgba(255,255,255,.11);border-radius:8px;background:rgba(255,255,255,.04)}
+.pipeline .pipe-term.is-hot{border-color:rgba(217,178,106,.34);background:rgba(217,178,106,.08);color:#f1e4c8}
+
+.mech-layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:24px;align-items:start}
+.local-toc{
+  position:sticky;
+  top:20px;
+  padding:15px 11px 12px;
+  border:1px solid var(--panel-border);
+  border-radius:14px;
+  background:rgba(18,15,30,.86);
+  box-shadow:0 10px 28px rgba(0,0,0,.2);
+}
+.toc-title{margin:0 8px 8px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.6px}
+.local-toc a{
+  display:block;
+  padding:8px 10px;
+  margin:2px 0;
+  color:#c9c3d9;
+  text-decoration:none;
+  font-size:14px;
+  line-height:1.45;
+  border-left:2px solid transparent;
+  border-radius:6px 9px 9px 6px;
+}
+.local-toc a:hover{color:#fff;background:rgba(124,108,240,.14)}
+.local-toc a.active{color:#fff;background:linear-gradient(90deg,rgba(124,108,240,.30),rgba(124,108,240,.06));border-left-color:var(--gold);font-weight:600}
+.mech-main{min-width:0;display:flex;flex-direction:column;gap:22px}
+
+section.card{
+  background:var(--panel);
+  border:1px solid var(--panel-border);
+  border-radius:16px;
+  padding:24px 26px 28px;
+  box-shadow:0 10px 30px rgba(0,0,0,.22);
+  scroll-margin-top:18px;
+  min-width:0;
+}
+#bm-damage{
+  border-color:rgba(217,178,106,.25);
+  background:linear-gradient(180deg,rgba(217,178,106,.055),rgba(255,255,255,.035) 170px);
+  box-shadow:0 16px 42px rgba(0,0,0,.26);
+}
+.sec-head{display:flex;align-items:center;gap:10px;margin:0 0 15px}
+section.card h2{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0;
+  font-size:22px;
+  line-height:1.35;
+  color:#f1eef8;
+  letter-spacing:.3px;
+}
+section.card h2::before{
+  content:"";
+  width:5px;
+  height:22px;
+  flex:0 0 auto;
+  border-radius:3px;
+  background:linear-gradient(180deg,var(--gold),var(--accent));
+}
+#bm-damage h2::before{background:linear-gradient(180deg,#ffe3a1,#8d7bf4)}
+.origin-link{
+  margin-left:auto;
+  color:#a99fc4;
+  font-size:11.5px;
+  text-decoration:none;
+  white-space:nowrap;
+  border-bottom:1px solid transparent;
+}
+.origin-link:hover{color:var(--gold);border-bottom-color:rgba(217,178,106,.5)}
+.card h3{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:26px 0 10px;
+  color:#f3ead8;
+  font-size:17px;
+  line-height:1.5;
+  scroll-margin-top:18px;
+}
+.card h3::before{
+  content:"";
+  width:6px;
+  height:6px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 3px rgba(217,178,106,.12);
+}
+.card p{margin:10px 0;color:var(--soft);font-size:14.5px;line-height:1.9}
+.card p.lead{color:#e0dbea;font-size:15px}
+.formula{
+  margin:12px 0;
+  padding:11px 15px;
+  white-space:normal;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  color:#f6f1ff;
+  font-family:"Cambria Math","Cambria","Times New Roman","Microsoft YaHei",serif;
+  font-size:16px;
+  font-weight:600;
+  line-height:1.7;
+  font-variant-numeric:tabular-nums;
+  background:linear-gradient(90deg,rgba(124,108,240,.18),rgba(124,108,240,.05));
+  border-left:3px solid var(--gold);
+  border-radius:0 10px 10px 0;
+}
+.formula.main{
+  color:#fff6df;
+  font-size:17px;
+  background:linear-gradient(90deg,rgba(217,178,106,.16),rgba(124,108,240,.10));
+  border-left-color:#f0ce8d;
+}
+.formula-stack{display:grid;gap:8px;margin:12px 0}
+.formula-stack .formula{margin:0}
+.formula .hl{color:#ffe5a8;font-style:normal}
+.callout{
+  margin:13px 0;
+  padding:11px 14px;
+  color:#eadfca;
+  font-size:13.5px;
+  line-height:1.8;
+  background:rgba(217,178,106,.075);
+  border:1px solid rgba(217,178,106,.22);
+  border-radius:10px;
+}
+.callout strong{color:#ffe4aa}
+.note-list{display:grid;gap:7px;margin:10px 0 4px;padding:0;list-style:none}
+.note-list li{position:relative;padding-left:17px;color:#c7c0d4;font-size:13.8px;line-height:1.8}
+.note-list li::before{content:"";position:absolute;left:2px;top:.82em;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.82}
+.table-note{margin:8px 0 0!important;color:var(--muted)!important;font-size:12px!important;line-height:1.75!important}
+
+.table-scroll{
+  margin:12px 0;
+  overflow-x:auto;
+  background:rgba(0,0,0,.18);
+  border:1px solid var(--panel-border);
+  border-radius:12px;
+  scrollbar-width:thin;
+}
+.data-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.data-table caption{text-align:left;color:var(--muted);font-size:12px;padding:10px 14px 2px}
+.data-table th,.data-table td{padding:10px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.065)}
+.data-table thead th{color:var(--gold);font-weight:600;background:rgba(28,23,48,.92);border-bottom-color:rgba(217,178,106,.25)}
+.data-table tbody th{color:#eee8f6;font-weight:500}
+.data-table tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+.data-table tbody tr:hover{background:rgba(124,108,240,.10)}
+.data-table tbody tr:last-child th,.data-table tbody tr:last-child td{border-bottom:0}
+.data-table .num{text-align:right}
+.example-table td:last-child{color:#ffe6aa;font-weight:600}
+.constants-table{min-width:690px}
+.constants-table.hit{min-width:750px}
+.constants-table td.num{font-variant-numeric:tabular-nums}
+
+.calc-panel{
+  margin-top:22px;
+  padding:18px 18px 20px;
+  background:linear-gradient(150deg,rgba(10,8,20,.88),rgba(24,19,40,.9));
+  border:1px solid rgba(217,178,106,.24);
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.calc-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-bottom:3px}
+.calc-head h3{margin:0;color:#f4ecd8;font-size:16px;line-height:1.5}
+.calc-head h3::before{display:none}
+.calc-meta{
+  margin-left:auto;
+  padding:3px 9px;
+  color:#c2b18b;
+  font-size:11px;
+  line-height:1.5;
+  white-space:nowrap;
+  border:1px solid rgba(217,178,106,.25);
+  border-radius:999px;
+  background:rgba(217,178,106,.05);
+}
+.calc-panel p.calc-help{margin:2px 0 13px;color:var(--muted);font-size:12.5px;line-height:1.75}
+.calc-fields{display:flex;flex-wrap:wrap;gap:11px 15px;align-items:flex-end}
+.calc-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:#bdb5d0;font-size:12px}
+.calc-field input[type="number"],.calc-field select,.field-grid input{
+  height:40px;
+  min-width:0;
+  padding:0 11px;
+  color:#f4f0ff;
+  font-size:14px;
+  font-variant-numeric:tabular-nums;
+  background:#100d1c;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:9px;
+  outline:none;
+}
+.calc-field input[type="number"]{width:150px}
+.calc-field select{padding-right:28px}
+.calc-field input:hover,.calc-field select:hover,.field-grid input:hover{border-color:rgba(217,178,106,.45)}
+.calc-field input:focus-visible,.calc-field select:focus-visible,.field-grid input:focus-visible,
+.calc-button:focus-visible,.origin-link:focus-visible,.local-toc a:focus-visible,.hero-links a:focus-visible{
+  outline:2px solid #e9c781;
+  outline-offset:2px;
+}
+.calc-check{display:flex;align-items:center;gap:8px;min-height:40px;color:#dbd3e8;font-size:13px;user-select:none;cursor:pointer}
+.calc-check input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+.calc-button{
+  min-height:38px;
+  padding:0 15px;
+  color:#ece6ff;
+  font-size:12.5px;
+  font-weight:600;
+  border:1px solid rgba(124,108,240,.5);
+  border-radius:9px;
+  background:rgba(124,108,240,.16);
+  transition:background .15s ease,border-color .15s ease;
+}
+.calc-button:hover{background:rgba(124,108,240,.28);border-color:rgba(167,153,255,.75)}
+.calc-button:active{transform:translateY(1px)}
+.calc-button.secondary{color:#d5cde8;border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+.calc-button.secondary:hover{background:rgba(255,255,255,.09);border-color:rgba(217,178,106,.42)}
+
+.speed-result-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(250px,.8fr);
+  gap:22px;
+  align-items:center;
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px dashed rgba(255,255,255,.12);
+}
+.big-prob{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px}
+.big-prob strong{color:#ffe6a6;font-size:38px;line-height:1.08;font-weight:750;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.big-prob span{color:#bdb4d0;font-size:13px}
+.result-detail{margin:7px 0 12px!important;min-height:20px;color:var(--muted)!important;font-size:12.5px!important;line-height:1.65!important}
+.prob-track{display:flex;height:12px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);border-radius:999px}
+.prob-track span{display:block;height:100%;width:0;transition:width .16s ease}
+.prob-win{background:linear-gradient(90deg,#60c394,#a9e6be)}
+.prob-tie{background:#c8a85d}
+.prob-lose{background:linear-gradient(90deg,#9277e8,#6654bd)}
+.prob-legend{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:9px;color:var(--muted);font-size:11.5px}
+.prob-legend span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:2px;background:var(--dot)}
+.prob-legend .lg-win{--dot:#86d9ae}
+.prob-legend .lg-tie{--dot:#c8a85d}
+.prob-legend .lg-lose{--dot:#8d77e0}
+.matrix-title{margin:0 0 6px;text-align:center;color:#a79dbd;font-size:11.5px}
+.speed-matrix{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-variant-numeric:tabular-nums}
+.speed-matrix th{padding:1px;color:#958ba9;font-size:10px;font-weight:500;line-height:1.4;text-align:center;white-space:nowrap}
+.speed-matrix thead th{color:#ada2c3}
+.speed-matrix td{height:24px;padding:0;color:#d9f0e1;font-size:10px;font-weight:700;text-align:center;border-radius:5px;background:rgba(121,214,163,.14)}
+.speed-matrix td.tie{color:#fff0c7;background:rgba(217,178,106,.26)}
+.speed-matrix td.lose{color:#e1d9ff;background:rgba(124,108,240,.24)}
+.speed-matrix td.none{color:#71697f;background:rgba(255,255,255,.04)}
+
+.damage-controls{display:flex;flex-wrap:wrap;gap:11px 15px;align-items:flex-end;margin:13px 0 14px}
+.damage-controls .calc-field{flex:0 1 auto}
+.damage-controls select{min-width:128px}
+.calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.calc-group{min-width:0;margin:0;padding:12px 14px 15px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.085);border-radius:12px}
+.calc-group legend{padding:0 8px;color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.5px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 13px;margin-top:3px}
+.field-grid label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#b9b1cb;font-size:12px}
+.field-grid input{width:100%;height:38px;font-size:13.5px}
+.damage-result{
+  display:grid;
+  grid-template-columns:minmax(0,290px) minmax(0,1fr);
+  gap:20px;
+  align-items:start;
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px dashed rgba(255,255,255,.12);
+}
+.final-box{
+  min-width:0;
+  padding:16px 18px;
+  border:1px solid rgba(217,178,106,.34);
+  border-radius:14px;
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(124,108,240,.22),transparent 55%),
+    linear-gradient(145deg,rgba(217,178,106,.12),rgba(255,255,255,.035));
+}
+.final-label{display:block;color:#cebf9c;font-size:12px;letter-spacing:.6px}
+#dmg-final{display:block;margin:4px 0 3px;overflow-wrap:anywhere;color:#ffe3a1;font-size:37px;line-height:1.25;font-weight:750;font-variant-numeric:tabular-nums}
+.final-hint{color:#a89bbd;font-size:11px}
+.breakdown{display:flex;flex-direction:column;margin:0}
+.breakdown>div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 2px;border-bottom:1px dashed rgba(255,255,255,.08);font-size:12.5px}
+.breakdown>div:last-child{border-bottom:0}
+.breakdown dt{color:#aaa1bc}
+.breakdown dd{margin:0;color:#ebe5f6;font-variant-numeric:tabular-nums;text-align:right}
+.calc-error{min-height:1.3em;margin:9px 0 0!important;color:#ffb4c0!important;font-size:12.5px!important;line-height:1.5!important}
+.calc-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:13px}
+
+.target-table{width:100%;min-width:560px;border-collapse:separate;border-spacing:4px;font-variant-numeric:tabular-nums}
+.target-table th{padding:7px 5px;color:#b9afd0;font-size:12px;font-weight:500;text-align:center;white-space:nowrap}
+.target-table thead th{color:var(--gold);font-weight:600}
+.target-table tbody th{padding-left:10px;text-align:left}
+.target-table td{
+  padding:10px 5px;
+  color:#f5eddd;
+  font-size:13px;
+  font-weight:600;
+  text-align:center;
+  border-radius:7px;
+  background:rgba(217,178,106,calc(.035 + var(--heat) * .0033));
+}
+.target-table tbody tr:hover td{background:rgba(217,178,106,calc(.08 + var(--heat) * .0033))}
+
+.side{position:fixed;left:0;top:0;bottom:0;width:345px;background:rgba(16,13,26,.97);border-right:1px solid var(--panel-border);padding:22px 14px;z-index:80;transform:translateX(-100%);transition:transform .25s ease;overflow-y:auto}
+.side.open{transform:translateX(0)}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px}
+.side .side-title{color:var(--gold);font-weight:700;font-size:19px;margin:0;padding:10px 14px;letter-spacing:1px;flex:1;min-width:0;background:linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid var(--panel-border);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.side-close{width:42px;height:42px;flex:0 0 auto;border:1px solid var(--panel-border);background:#1c1730;color:var(--gold);border-radius:10px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.side .side-title .cyl{display:inline-block;width:18px;height:18px;background:var(--gold);-webkit-mask:url("cyl.png") center/contain no-repeat;mask:url("cyl.png") center/contain no-repeat;vertical-align:-3px;margin-right:6px}
+.side .side-link{display:block;color:var(--text);text-decoration:none;padding:14px 16px;border-radius:10px;margin-bottom:8px;font-size:17px;line-height:1.4;background:rgba(140,195,255,.12)}
+.side .side-link:hover{background:rgba(140,195,255,.22)}
+.side .side-link.active{background:linear-gradient(90deg,#3f7fd6,#2b5fb5);color:#fff;font-weight:600}
+.side .side-link .sub{display:block;font-size:11px;color:#fff;margin-top:2px}
+.side .side-link .side-ico{width:20px;height:20px;border-radius:4px;vertical-align:-4px;margin-right:6px}
+.side-open{position:fixed;left:10px;top:10px;z-index:90;width:40px;height:40px;border-radius:10px;border:1px solid var(--panel-border);background:rgba(20,17,32,.9);color:var(--gold);font-size:18px;cursor:pointer}
+body.side-collapsed .side-open{display:flex;align-items:center;justify-content:center}
+body:not(.side-collapsed) .side-open{display:none}
+.side-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;display:none}
+.side-mask.show{display:block}
+@media (min-width:769px){
+  body:not(.side-collapsed) .side{transform:translateX(0)}
+  body:not(.side-collapsed){padding-left:345px}
+}
+
+footer{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.9;text-align:center}
+footer a{color:#b9aadd;text-decoration:none;border-bottom:1px solid rgba(185,170,221,.3)}
+footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
+.foot-note{max-width:820px;margin:0 auto 6px}
+
+@media (max-width:1180px){
+  .mech-layout{display:block}
+  .local-toc{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:9px 10px;margin-bottom:16px}
+  .toc-title{margin:0 6px 0 2px}
+  .local-toc a{margin:0;padding:5px 10px;font-size:13px;border-left:0;border:1px solid transparent;border-radius:999px}
+  .local-toc a.active{border-color:rgba(217,178,106,.35);background:rgba(124,108,240,.2)}
+}
+@media (max-width:900px){
+  .speed-result-grid{grid-template-columns:1fr;gap:16px}
+  .speed-matrix-wrap{width:100%;max-width:350px;margin:0 auto}
+  .damage-result{grid-template-columns:1fr;gap:14px}
+  .calc-grid{grid-template-columns:1fr}
+}
+@media (max-width:768px){
+  .wrap{padding:16px 10px 40px}
+  header.top{padding:22px 8px 16px}
+  header.top h1{font-size:22px;gap:10px;flex-wrap:wrap}
+  h1 .logo{width:34px;height:34px}
+  header.top .subtitle{font-size:13px}
+  .mech-main{gap:16px}
+  section.card{padding:18px 14px 22px;border-radius:14px}
+  section.card{scroll-margin-top:60px}
+  section.card h2{font-size:19px}
+  section.card h3{margin-top:22px;font-size:16px}
+  .card h3{scroll-margin-top:60px}
+  .card p{font-size:13.5px;line-height:1.85}
+  .card p.lead{font-size:14px}
+  .formula{padding:10px 12px;font-size:14px}
+  .formula.main{font-size:14.5px}
+  .local-toc{padding:8px}
+  .local-toc a{padding:5px 9px;font-size:12.5px}
+  .calc-panel{padding:14px 12px 16px;border-radius:14px}
+  .calc-head h3{font-size:15px}
+  .calc-meta{font-size:10.5px}
+  .big-prob strong{font-size:33px}
+  #dmg-final{font-size:31px}
+  .calc-fields .calc-field{flex:1 1 130px}
+  .calc-fields .calc-field input{width:100%}
+  .damage-controls .calc-field{flex:1 1 130px}
+  .damage-controls select,.damage-controls .calc-field select{width:100%}
+  .speed-matrix th{font-size:9.5px}
+  .speed-matrix td{height:23px;font-size:9.5px}
+}
+@media (max-width:430px){
+  .field-grid{grid-template-columns:1fr}
+  .speed-fields{gap:10px}
+  .speed-fields .calc-field{flex:1 1 120px}
+  .speed-fields input{width:100%}
+  .calc-check{width:100%}
+  .calc-meta{margin-left:0}
+}
+@media (max-width:640px){
+  .pipeline-scroll{overflow:visible}
+  .pipeline{width:auto;min-width:0;flex-wrap:wrap;justify-content:center;white-space:normal;gap:5px 6px;font-size:12px}
+  .pipeline .pipe-term{padding:4px 8px}
+  .example-table th,.example-table td{white-space:normal}
+  .example-table td{text-align:right;vertical-align:top}
+  .example-table td:last-child{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div class="side-mask" id="side-mask" onclick="toggleSide(false)"></div>
+<nav class="side" id="side">
+  <div class="side-head"><div class="side-title"><span class="cyl"></span>MementoMori 数据</div><button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏">☰</button></div>
+  <a class="side-link" href="index.html#sec-usage">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
+  <a class="side-link" href="index.html#sec-overview">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
+  <a class="side-link" href="index.html#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
+  <a class="side-link" href="monsters.html">怪物数值查询<span class="sub">主线 Quest / 塔 Tower</span></a>
+  <a class="side-link" href="openpvp.html">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
+  <a class="side-link" href="skill.html">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
+  <a class="side-link active" href="battle.html" aria-current="page">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></a>
+  <div class="side-split">
+    <a class="side-link" href="art.html" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室<span class="sub">完整播放器页</span></a>
+    <button type="button" class="side-link side-quick" onclick="MMPlayer.startFirst()" title="在当前页打开迷你播放器，播放第一首">▶ 快速播放<span class="sub">顶栏小播放器</span></button>
+  </div>
+</nav>
+<button class="side-open" id="side-open" onclick="toggleSide()">☰</button>
+
+<div class="wrap">
+  <header class="top">
+    <h1><img class="logo" src="icon.png" alt="icon"><span class="title-grad">战斗机制与计算式</span></h1>
+    <p class="subtitle">行动顺序、伤害、命中与弱化效果——把每一场战斗拆成可计算的步骤。</p>
+    <div class="hero-links">
+      <a href="https://tamamo.dev/BattleMechanics" target="_blank" rel="noopener">玉dev 原文</a>
+      <span class="sep">/</span>
+      <span>中文重述</span>
+      <span class="sep">/</span>
+      <span>非官方资料</span>
+    </div>
+    <div class="pipeline-scroll">
+      <div class="pipeline" aria-label="伤害的主要乘区">
+        <span class="pipe-head">伤害</span><span class="pipe-eq">=</span>
+        <span class="pipe-term">攻击力</span><span class="pipe-op">×</span>
+        <span class="pipe-term">技能倍率</span><span class="pipe-op">×</span>
+        <span class="pipe-term is-hot">防御后保留比例</span><span class="pipe-op">×</span>
+        <span class="pipe-term is-hot">物理／魔法防御后保留比例</span><span class="pipe-op">×</span>
+        <span class="pipe-term">伤害修正</span><span class="pipe-op">×</span>
+        <span class="pipe-term">暴击倍率</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="mech-layout">
+    <aside class="local-toc" aria-label="本页目录">
+      <div class="toc-title">本页目录</div>
+      <a href="#bm-order" class="active">行动顺序</a>
+      <a href="#bm-damage">伤害</a>
+      <a href="#bm-hit">命中与暴击</a>
+      <a href="#bm-debuff">弱化效果的赋予</a>
+      <a href="#bm-target">随机攻击的选中倾向</a>
+      <a href="#bm-constants">各等级常数</a>
+    </aside>
+
+    <main class="mech-main">
+      <section class="card" id="bm-order">
+        <div class="sec-head">
+          <h2>行动顺序</h2>
+          <a class="origin-link" href="https://tamamo.dev/BattleMechanics#bm-order" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <p class="lead">每回合，系统都会给速度乘上一个随机系数，再按所得数值从大到小决定行动顺序。即使速度更高，只要领先不到 5.13%，也可能被对方抢先。</p>
+        <div class="formula"><span class="hl">行动顺序值</span> = ⌈ 速度 × 随机系数 ⌉</div>
+        <ul class="note-list">
+          <li>随机系数共 6 档：0.975、0.985、0.995、1.005、1.015、1.025，每档出现概率相同。</li>
+          <li>每名角色分别抽取，而且每回合重新抽取。</li>
+          <li>战斗开始时或回合开始时获得的速度提升，会反映到该回合的行动顺序值。</li>
+          <li>若数值相同，同一队伍中站位靠上的角色先行动。</li>
+        </ul>
+
+        <h3>速度领先与先手率</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th scope="col">快方领先幅度</th><th scope="col" class="num">快方先手概率</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">小于 1%</th><td class="num">58.3%</td></tr>
+              <tr><th scope="row">约 1%～2%</th><td class="num">72.2%</td></tr>
+              <tr><th scope="row">约 2%～3%</th><td class="num">83.3%</td></tr>
+              <tr><th scope="row">约 3%～4%</th><td class="num">91.7%</td></tr>
+              <tr><th scope="row">约 4.1%～5.1%</th><td class="num">97.2%</td></tr>
+              <tr><th scope="row">5.13% 及以上</th><td class="num">100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">领先幅度 =（快方速度 − 慢方速度）÷ 快方速度。</p>
+
+        <div class="calc-panel" aria-label="先手率试算">
+          <div class="calc-head"><h3>先手率试算</h3><span class="calc-meta">36 种等概率组合</span></div>
+          <p class="calc-help">输入双方最终速度，比较 6 × 6 种随机系数组合。默认值 3600 对 3500 对应原文的 83.3%。</p>
+          <div class="calc-fields speed-fields">
+            <label class="calc-field" for="speed-a">我方速度
+              <input id="speed-a" type="number" inputmode="numeric" min="1" max="999999" step="1" value="3600" autocomplete="off">
+            </label>
+            <label class="calc-field" for="speed-b">对方速度
+              <input id="speed-b" type="number" inputmode="numeric" min="1" max="999999" step="1" value="3500" autocomplete="off">
+            </label>
+            <button type="button" class="calc-button secondary" id="speed-swap">交换双方</button>
+            <button type="button" class="calc-button secondary" id="speed-reset">恢复示例</button>
+          </div>
+          <div class="speed-result-grid">
+            <div>
+              <div class="big-prob"><strong id="speed-win">83.3%</strong><span>我方先手概率</span></div>
+              <p class="result-detail" id="speed-detail" aria-live="polite">36 种组合中，我方先手 30 种；同值 0 种。</p>
+              <div class="prob-track" aria-hidden="true">
+                <span class="prob-win" id="speed-bar-win"></span>
+                <span class="prob-tie" id="speed-bar-tie"></span>
+                <span class="prob-lose" id="speed-bar-lose"></span>
+              </div>
+              <div class="prob-legend"><span class="lg-win">我方先手</span><span class="lg-tie">数值相同</span><span class="lg-lose">对方先手</span></div>
+            </div>
+            <div class="speed-matrix-wrap">
+              <div class="matrix-title" id="speed-matrix-title">我方系数（列）× 对方系数（行）</div>
+              <table class="speed-matrix" id="speed-matrix" aria-label="6 乘 6 行动顺序组合矩阵"></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="bm-damage">
+        <div class="sec-head">
+          <h2>伤害</h2>
+          <a class="origin-link" href="https://tamamo.dev/BattleMechanics#bm-damage" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <p class="lead">把攻击力、技能倍率、两道防御和之后的修正乘在一起，就是一次攻击的基础伤害。</p>
+        <div class="formula main"><span class="hl">伤害</span> = 攻击力 × 技能倍率 × 防御后比例 × 物理／魔法防御后比例 × 造成与受到伤害修正 × 暴击倍率</div>
+        <div class="callout"><strong>取整规则：</strong>计算途中不截断小数，只在最后把结果向下取整一次。</div>
+
+        <h3>防御带来的减免</h3>
+        <p>防御不是直接减去一个固定值。先用穿透折算“有效防御力”，再算出经过防御后还会保留多少伤害比例：</p>
+        <div class="formula-stack">
+          <div class="formula"><span class="hl">防御后保留比例</span> = 防御常数 ÷（有效防御力 + 防御常数）</div>
+          <div class="formula"><span class="hl">有效防御力</span> = 防御力 × 防御穿透常数 ÷（防御穿透 + 防御穿透常数）</div>
+        </div>
+        <ul class="note-list">
+          <li>物理防御力、魔法防御力与物魔防御穿透，也套用同一组公式。</li>
+          <li>防御常数取<b>受击方</b>的等级；防御穿透常数取<b>攻击方</b>的等级。</li>
+        </ul>
+
+        <h3>造成伤害与受到伤害修正</h3>
+        <div class="formula"><span class="hl">伤害修正</span> = 1 + 属性克制 + 造成伤害增加 − 受到伤害减少</div>
+        <p>属性克制与造成伤害、受到伤害的增减，先相加成一个乘区，再乘到基础伤害上。属性克制有利时为 0.25，不利时为 0；百分比项在公式里按小数代入。</p>
+
+        <h3>暴击</h3>
+        <div class="formula"><span class="hl">暴击倍率</span> = max（1，1.5 + 暴击伤害强化 − 暴击伤害降低）</div>
+        <p>没有暴击时，暴击倍率视为 1；触发暴击时采用上式，最低仍为 1 倍。暴伤强化属于攻方，暴伤降低属于守方。</p>
+
+        <h3>原文计算例：Lv500</h3>
+        <div class="table-scroll">
+          <table class="data-table example-table">
+            <thead><tr><th scope="col">项目</th><th scope="col">数值</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">等级（攻方／守方）</th><td>500</td></tr>
+              <tr><th scope="row">攻击力 × 技能倍率</th><td>10,000,000 × 400%</td></tr>
+              <tr><th scope="row">防御力 1,000,000、防御穿透 1,725</th><td>× 62.5%</td></tr>
+              <tr><th scope="row">物理防御力 1,500,000、物魔防御穿透 16,660</th><td>× 64.8%</td></tr>
+              <tr><th scope="row">伤害（无修正、未暴击）</th><td>16,219,029</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="calc-panel" id="damage-calc" aria-label="伤害试算">
+          <div class="calc-head"><h3>伤害试算</h3><span class="calc-meta">按原文公式 · 末步取整</span></div>
+          <p class="calc-help">默认填写上方 Lv500 示例；修改任意数值都会实时重算。百分比按“%”填写，例如 12.5 即 12.5%。</p>
+          <div class="damage-controls">
+            <label class="calc-field" for="dmg-atk-level">攻方等级
+              <select id="dmg-atk-level">
+                <option value="100">Lv 100</option><option value="200">Lv 200</option><option value="300">Lv 300</option>
+                <option value="400">Lv 400</option><option value="500" selected>Lv 500</option><option value="600">Lv 600</option>
+                <option value="700">Lv 700</option><option value="800">Lv 800</option><option value="900">Lv 900</option>
+              </select>
+            </label>
+            <label class="calc-field" for="dmg-def-level">守方等级
+              <select id="dmg-def-level">
+                <option value="100">Lv 100</option><option value="200">Lv 200</option><option value="300">Lv 300</option>
+                <option value="400">Lv 400</option><option value="500" selected>Lv 500</option><option value="600">Lv 600</option>
+                <option value="700">Lv 700</option><option value="800">Lv 800</option><option value="900">Lv 900</option>
+              </select>
+            </label>
+            <label class="calc-field" for="dmg-type">攻击类型
+              <select id="dmg-type"><option value="physical" selected>物理攻击</option><option value="magic">魔法攻击</option></select>
+            </label>
+            <label class="calc-field" for="dmg-affinity">属性相性
+              <select id="dmg-affinity"><option value="0" selected>无克制（0）</option><option value="0.25">克制目标（+0.25）</option></select>
+            </label>
+            <label class="calc-check" for="dmg-crit"><input type="checkbox" id="dmg-crit">本次攻击暴击</label>
+          </div>
+          <div class="calc-grid">
+            <fieldset class="calc-group">
+              <legend>攻方</legend>
+              <div class="field-grid">
+                <label for="dmg-atk">攻击力<input id="dmg-atk" type="number" min="0" step="any" value="10000000" inputmode="decimal" autocomplete="off"></label>
+                <label for="dmg-skill">技能倍率（%）<input id="dmg-skill" type="number" min="0" step="any" value="400" inputmode="decimal" autocomplete="off"></label>
+                <label for="dmg-defbreak">防御穿透<input id="dmg-defbreak" type="number" min="0" step="any" value="1725" inputmode="decimal" autocomplete="off"></label>
+                <label for="dmg-pmbreak">物魔防御穿透<input id="dmg-pmbreak" type="number" min="0" step="any" value="16660" inputmode="decimal" autocomplete="off"></label>
+                <label for="dmg-up">造成伤害增加（%）<input id="dmg-up" type="number" step="any" value="0" inputmode="decimal" autocomplete="off"></label>
+                <label for="dmg-critup">暴击伤害强化（%）<input id="dmg-critup" type="number" min="0" step="any" value="0" inputmode="decimal" autocomplete="off"></label>
+              </div>
+            </fieldset>
+            <fieldset class="calc-group">
+              <legend>守方</legend>
+              <div class="field-grid">
+                <label for="dmg-def">防御力<input id="dmg-def" type="number" min="0" step="any" value="1000000" inputmode="decimal" autocomplete="off"></label>
+                <label for="dmg-pmdef"><span id="dmg-pmdef-label">物理防御力</span><input id="dmg-pmdef" type="number" min="0" step="any" value="1500000" inputmode="decimal" autocomplete="off"></label>
+                <label for="dmg-res">受到伤害减少（%）<input id="dmg-res" type="number" step="any" value="0" inputmode="decimal" autocomplete="off"></label>
+                <label for="dmg-critres">暴击伤害降低（%）<input id="dmg-critres" type="number" step="any" value="0" inputmode="decimal" autocomplete="off"></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="damage-result">
+            <div class="final-box">
+              <span class="final-label">最终伤害</span>
+              <strong id="dmg-final">16,219,029</strong>
+              <span class="final-hint">已向下取整；途中保留小数</span>
+            </div>
+            <dl class="breakdown">
+              <div><dt>防御后保留比例</dt><dd id="dmg-defkeep">—</dd></div>
+              <div><dt id="dmg-pmkeep-label">物理防御后保留比例</dt><dd id="dmg-pmkeep">—</dd></div>
+              <div><dt>基础伤害（取整前）</dt><dd id="dmg-base">—</dd></div>
+              <div><dt>伤害修正</dt><dd id="dmg-mod">—</dd></div>
+              <div><dt>暴击倍率</dt><dd id="dmg-critmult">—</dd></div>
+            </dl>
+          </div>
+          <p class="calc-error" id="dmg-error" role="alert"></p>
+          <div class="calc-actions">
+            <button type="button" class="calc-button secondary" id="dmg-reset">恢复原文 Lv500 示例</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="bm-hit">
+        <div class="sec-head">
+          <h2>命中与暴击</h2>
+          <a class="origin-link" href="https://tamamo.dev/BattleMechanics#bm-hit" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <h3>命中率</h3>
+        <div class="formula"><span class="hl">命中率</span> = 90.7% + 命中 ÷（命中 + 命中常数） − 闪避 ÷（闪避 + 闪避常数） + 等级差补正 + 命中率提升 − 闪避率提升</div>
+        <h3>暴击率</h3>
+        <div class="formula"><span class="hl">暴击率</span> = 10.7% + 暴击 ÷（暴击 + 暴击常数） − 暴击抗性 ÷（暴击抗性 + 抗性常数） + 等级差补正 + 暴击率提升 − 暴击抗性率提升</div>
+
+        <h3>等级差补正</h3>
+        <p>攻方等级更高时，补正随等级差增加，到 30 级差封顶；攻方等级更低时，不会受到负补正。</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th scope="col">等级差</th><th scope="col" class="num">命中率补正</th><th scope="col" class="num">暴击率补正</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">0</th><td class="num">0%</td><td class="num">0%</td></tr>
+              <tr><th scope="row">10</th><td class="num">+3.3%</td><td class="num">+10%</td></tr>
+              <tr><th scope="row">20</th><td class="num">+6.7%</td><td class="num">+20%</td></tr>
+              <tr><th scope="row">30 及以上</th><td class="num">+10%</td><td class="num">+30%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="bm-debuff">
+        <div class="sec-head">
+          <h2>弱化效果的赋予</h2>
+          <a class="origin-link" href="https://tamamo.dev/BattleMechanics#bm-debuff" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <div class="formula"><span class="hl">成功率</span> = 技能的赋予概率 × 修正（上限 99%）</div>
+        <div class="formula"><span class="hl">修正</span> =（1.50 + 1.12 × 命中与抗性之差 + 0.0001 × 等级差）× 概率修正</div>
+        <div class="formula"><span class="hl">概率修正</span> = ｛（1 + 弱化效果命中率提升）×（1 − 弱化效果抗性率提升）｝<sup>0.79</sup></div>
+        <div class="formula"><span class="hl">命中与抗性之差</span> = 弱化效果命中 ÷（弱化效果命中 + 弱化命中常数） − 弱化效果抗性 ÷（弱化效果抗性 + 弱化抗性常数）</div>
+        <ul class="note-list">
+          <li>等级差只在攻方等级更高时计入，上限为 200。</li>
+          <li>修正最小 0.7 倍、最大 1.3 倍。抗性再高，赋予概率最多也只压到技能标注概率的 7 成。</li>
+          <li>因此，标注 100% 的弱化效果，最低也有 70% 的概率命中。</li>
+        </ul>
+      </section>
+
+      <section class="card" id="bm-target">
+        <div class="sec-head">
+          <h2>随机攻击的选中倾向</h2>
+          <a class="origin-link" href="https://tamamo.dev/BattleMechanics#bm-target" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <p>随机选择目标并非五人均等：攻击者与目标的站位越近，越容易被选中。选中权重为：</p>
+        <div class="formula"><span class="hl">选中权重</span> = 1 ÷（位置差 + 1）</div>
+        <div class="table-scroll">
+          <table class="data-table target-table">
+            <caption>全部 5 名敌人存活时，首个目标被选中的概率</caption>
+            <thead>
+              <tr><th scope="col">攻方位置</th><th scope="col">敌方 1 位</th><th scope="col">敌方 2 位</th><th scope="col">敌方 3 位</th><th scope="col">敌方 4 位</th><th scope="col">敌方 5 位</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1 位</th><td style="--heat:43.8">43.8%</td><td style="--heat:21.9">21.9%</td><td style="--heat:14.6">14.6%</td><td style="--heat:10.9">10.9%</td><td style="--heat:8.8">8.8%</td></tr>
+              <tr><th scope="row">2 位</th><td style="--heat:19.4">19.4%</td><td style="--heat:38.7">38.7%</td><td style="--heat:19.4">19.4%</td><td style="--heat:12.9">12.9%</td><td style="--heat:9.7">9.7%</td></tr>
+              <tr><th scope="row">3 位</th><td style="--heat:12.5">12.5%</td><td style="--heat:18.8">18.8%</td><td style="--heat:37.5">37.5%</td><td style="--heat:18.8">18.8%</td><td style="--heat:12.5">12.5%</td></tr>
+              <tr><th scope="row">4 位</th><td style="--heat:9.7">9.7%</td><td style="--heat:12.9">12.9%</td><td style="--heat:19.4">19.4%</td><td style="--heat:38.7">38.7%</td><td style="--heat:19.4">19.4%</td></tr>
+              <tr><th scope="row">5 位</th><td style="--heat:8.8">8.8%</td><td style="--heat:10.9">10.9%</td><td style="--heat:14.6">14.6%</td><td style="--heat:21.9">21.9%</td><td style="--heat:43.8">43.8%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>表中是 5 名敌人全部存活时，第一个目标被选中的概率。多目标技能选中一名敌人后，会把它排除，再对剩余目标重复同样的计算。</p>
+      </section>
+
+      <section class="card" id="bm-constants">
+        <div class="sec-head">
+          <h2>各等级常数</h2>
+          <a class="origin-link" href="https://tamamo.dev/BattleMechanics#bm-constants" target="_blank" rel="noopener">原文 ↗</a>
+        </div>
+        <p>下面两张表就是代入上方公式的等级常数。某项面板数值若正好等于对应的常数，该单项的效果恰好是 50%。</p>
+        <h3>伤害相关</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="伤害相关等级常数表，可横向滚动">
+          <table class="data-table constants-table">
+            <caption>等级常数速查 · 伤害与防御</caption>
+            <thead>
+              <tr><th scope="col">等级</th><th scope="col" class="num">防御力</th><th scope="col" class="num">物理防御力</th><th scope="col" class="num">魔法防御力</th><th scope="col" class="num">防御穿透</th><th scope="col" class="num">物魔防御穿透</th></tr>
+            </thead>
+            <tbody id="constants-damage-body"></tbody>
+          </table>
+        </div>
+        <h3>命中、暴击与弱化效果</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="命中、暴击与弱化效果等级常数表，可横向滚动">
+          <table class="data-table constants-table hit">
+            <caption>等级常数速查 · 命中、暴击、弱化</caption>
+            <thead>
+              <tr><th scope="col">等级</th><th scope="col" class="num">命中</th><th scope="col" class="num">闪避</th><th scope="col" class="num">暴击</th><th scope="col" class="num">暴击抗性</th><th scope="col" class="num">弱化效果命中</th><th scope="col" class="num">弱化效果抗性</th></tr>
+            </thead>
+            <tbody id="constants-hit-body"></tbody>
+          </table>
+        </div>
+        <ul class="note-list">
+          <li><b>取攻方等级：</b>防御穿透常数、物魔防御穿透常数、命中常数、暴击常数、弱化效果命中常数。</li>
+          <li><b>取守方等级：</b>其余常数，包括防御常数、物理／魔法防御常数、闪避常数、暴击抗性常数、弱化效果抗性常数。</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="foot-note">公式、示例与常数依据玉dev的<a href="https://tamamo.dev/BattleMechanics" target="_blank" rel="noopener">《战斗机制与计算式》</a>中文重述；原文与数据版权归原作者所有。非官方资料，实际结算以游戏内为准。</div>
+    <div>站内页面：<a href="index.html">使用率</a> · <a href="monsters.html">怪物</a> · <a href="openpvp.html">竞技场与巅峰</a> · <a href="skill.html">角色技能</a> · <a href="art.html">音乐室</a></div>
+  </footer>
+</div>
+
+<script src="player-bar.js"></script>
+<div id="mm-mini" style="display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;background:#1c1730;border:1px solid rgba(217,178,106,.45);border-radius:999px;padding:8px 14px;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.55)">
+  <span id="mm-mini-title" style="color:var(--gold);font-size:13px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span>
+  <button type="button" id="mm-mini-toggle" title="播放/暂停" style="background:linear-gradient(90deg,#7c6cf0,#5b4fd6);color:#fff;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer">▶</button>
+  <a href="art.html" style="color:var(--muted);font-size:12px;text-decoration:none">完整</a>
+  <button type="button" id="mm-mini-close" title="关闭" style="background:rgba(255,255,255,.08);color:var(--muted);border:1px solid var(--panel-border);border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:11px">✕</button>
+</div>
+<script>
+(function initSpeedCalculator(){
+  "use strict";
+  const factors = [975, 985, 995, 1005, 1015, 1025];
+  const labels = ["97.5%", "98.5%", "99.5%", "100.5%", "101.5%", "102.5%"];
+  const inputA = document.getElementById("speed-a");
+  const inputB = document.getElementById("speed-b");
+  const matrix = document.getElementById("speed-matrix");
+  const winText = document.getElementById("speed-win");
+  const detail = document.getElementById("speed-detail");
+  const bars = {
+    win: document.getElementById("speed-bar-win"),
+    tie: document.getElementById("speed-bar-tie"),
+    lose: document.getElementById("speed-bar-lose")
+  };
+  if (!inputA || !inputB || !matrix) return;
+
+  function parseSpeed(input){
+    const raw = input.value.trim();
+    if (!/^\d+$/.test(raw)) return 0;
+    const value = Number(raw);
+    return Number.isInteger(value) && value >= 1 && value <= 999999 ? value : 0;
+  }
+  function pctText(numerator){
+    const value = numerator / 36 * 100;
+    return value.toFixed(1).replace(/\.0$/, "") + "%";
+  }
+  function drawMatrix(rows){
+    let html = '<thead><tr><th scope="col">对方＼我方</th>' + labels.map(v => '<th scope="col">' + v + '</th>').join("") + "</tr></thead><tbody>";
+    rows.forEach((row, ri) => {
+      html += '<tr><th scope="row">' + labels[ri] + "</th>";
+      row.forEach(cell => {
+        if (cell === null) { html += '<td class="none" title="请输入有效的双方速度">·</td>'; return; }
+        const cls = cell.value > 0 ? "win" : cell.value < 0 ? "lose" : "tie";
+        const mark = cell.value > 0 ? "我" : cell.value < 0 ? "对" : "同";
+        html += '<td class="' + cls + '" title="' + cell.title + '">' + mark + "</td>";
+      });
+      html += "</tr>";
+    });
+    matrix.innerHTML = html + "</tbody>";
+  }
+
+  function update(){
+    const a = parseSpeed(inputA);
+    const b = parseSpeed(inputB);
+    if (!a || !b) {
+      winText.textContent = "—";
+      detail.textContent = "请输入 1–999999 的整数速度（双方都要填）。";
+      bars.win.style.width = bars.tie.style.width = bars.lose.style.width = "0%";
+      matrix.setAttribute("aria-label", "速度输入无效，暂无组合结果");
+      drawMatrix(Array.from({ length: 6 }, () => Array(6).fill(null)));
+      return;
+    }
+    let wins = 0, ties = 0, losses = 0;
+    const rows = factors.map((fb, bi) => factors.map((fa, ai) => {
+      const av = Math.ceil(a * fa / 1000);
+      const bv = Math.ceil(b * fb / 1000);
+      let outcome;
+      if (av > bv) { wins++; outcome = 1; }
+      else if (av < bv) { losses++; outcome = -1; }
+      else { ties++; outcome = 0; }
+      const title = "我方系数 " + labels[ai] + "，对方系数 " + labels[bi] + "：我方 " + av + "，对方 " + bv + "，" + (outcome > 0 ? "我方先手" : outcome < 0 ? "对方先手" : "数值相同");
+      return { value: outcome, title: title };
+    }));
+    winText.textContent = pctText(wins);
+    detail.textContent = "36 种组合中，我方先手 " + wins + " 种；同值 " + ties + " 种；对方先手 " + losses + " 种。";
+    bars.win.style.width = (wins / 36 * 100) + "%";
+    bars.tie.style.width = (ties / 36 * 100) + "%";
+    bars.lose.style.width = (losses / 36 * 100) + "%";
+    matrix.setAttribute("aria-label", "我方速度 " + a + "、对方速度 " + b + "：我方先手 " + pctText(wins) + "，同值 " + pctText(ties) + "，对方先手 " + pctText(losses));
+    drawMatrix(rows);
+  }
+
+  function reset(){
+    inputA.value = 3600;
+    inputB.value = 3500;
+    update();
+  }
+  inputA.addEventListener("input", update);
+  inputB.addEventListener("input", update);
+  document.getElementById("speed-swap").addEventListener("click", () => {
+    const old = inputA.value; inputA.value = inputB.value; inputB.value = old; update();
+  });
+  document.getElementById("speed-reset").addEventListener("click", reset);
+  update();
+})();
+
+(function initBattleReference(){
+  "use strict";
+  const LEVELS = {
+    100:{def:5388,pdef:21777,mdef:21820,defBreak:640,pmBreak:1045,acc:35750,evd:48110,crit:31697,critRes:36503,debuffAcc:101749,debuffRes:3547},
+    200:{def:78057.695,pdef:120612.961,mdef:114080.196,defBreak:710,pmBreak:7118,acc:494531,evd:563314,crit:421505,critRes:406129,debuffAcc:1236016,debuffRes:59296},
+    300:{def:277668.791,pdef:492552.107,mdef:477381.171,defBreak:1458,pmBreak:14660,acc:1343665,evd:1191758,crit:938112,critRes:1710961,debuffAcc:2250875,debuffRes:184977},
+    400:{def:510952.411,pdef:887102.282,mdef:863211.446,defBreak:1725,pmBreak:15660,acc:2037615,evd:1786425,crit:1521973,critRes:2719766,debuffAcc:3647223,debuffRes:254064},
+    500:{def:834952.454,pdef:1382435.044,mdef:1341127.136,defBreak:1725,pmBreak:16660,acc:2297947,evd:2592221,crit:2237138,critRes:3809283,debuffAcc:5605642,debuffRes:326804},
+    600:{def:1338852.435,pdef:1865134.859,mdef:1807327.067,defBreak:1725,pmBreak:17660,acc:2664647,evd:3304561,crit:3070450,critRes:5063114,debuffAcc:7236070,debuffRes:378304},
+    700:{def:1842753.407,pdef:2815133.661,mdef:2757325.748,defBreak:1725,pmBreak:18660,acc:3098510,evd:3825493,crit:3884265,critRes:6304676,debuffAcc:9646890,debuffRes:489397},
+    800:{def:2496653.255,pdef:3765133.929,mdef:3707325.988,defBreak:1725,pmBreak:19660,acc:3604108,evd:4318947,crit:4717310,critRes:7630361,debuffAcc:9646890,debuffRes:489397},
+    900:{def:3150552.463,pdef:4715134.992,mdef:4657327.2,defBreak:1725,pmBreak:19660,acc:4083605,evd:4905077,crit:5562367,critRes:8969187,debuffAcc:11689082,debuffRes:539029}
+  };
+  const integer = value => Math.round(value).toLocaleString("en-US");
+  const damageBody = document.getElementById("constants-damage-body");
+  const hitBody = document.getElementById("constants-hit-body");
+  if (damageBody) {
+    damageBody.innerHTML = Object.keys(LEVELS).map(level => {
+      const r = LEVELS[level];
+      return '<tr><th scope="row">' + level + '</th><td class="num">' + integer(r.def) + '</td><td class="num">' + integer(r.pdef) + '</td><td class="num">' + integer(r.mdef) + '</td><td class="num">' + integer(r.defBreak) + '</td><td class="num">' + integer(r.pmBreak) + '</td></tr>';
+    }).join("");
+  }
+  if (hitBody) {
+    hitBody.innerHTML = Object.keys(LEVELS).map(level => {
+      const r = LEVELS[level];
+      return '<tr><th scope="row">' + level + '</th><td class="num">' + integer(r.acc) + '</td><td class="num">' + integer(r.evd) + '</td><td class="num">' + integer(r.crit) + '</td><td class="num">' + integer(r.critRes) + '</td><td class="num">' + integer(r.debuffAcc) + '</td><td class="num">' + integer(r.debuffRes) + '</td></tr>';
+    }).join("");
+  }
+
+  const calc = document.getElementById("damage-calc");
+  if (!calc) return;
+  const ids = ["dmg-atk-level","dmg-def-level","dmg-type","dmg-affinity","dmg-crit","dmg-atk","dmg-skill","dmg-defbreak","dmg-pmbreak","dmg-up","dmg-critup","dmg-def","dmg-pmdef","dmg-res","dmg-critres"];
+  const el = id => document.getElementById(id);
+  const fmt = (value, digits) => value.toLocaleString("en-US", { maximumFractionDigits: digits === undefined ? 4 : digits });
+  const pct = value => (value * 100).toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + "%";
+  const DEFAULTS = {atkLevel:"500",defLevel:"500",type:"physical",affinity:"0",crit:false,atk:"10000000",skill:"400",defbreak:"1725",pmbreak:"16660",up:"0",critup:"0",def:"1000000",pmdef:"1500000",res:"0",critres:"0"};
+
+  function resetDamage(){
+    el("dmg-atk-level").value = DEFAULTS.atkLevel;
+    el("dmg-def-level").value = DEFAULTS.defLevel;
+    el("dmg-type").value = DEFAULTS.type;
+    el("dmg-affinity").value = DEFAULTS.affinity;
+    el("dmg-crit").checked = DEFAULTS.crit;
+    for (const key of ["atk","skill","defbreak","pmbreak","up","critup","def","pmdef","res","critres"]) el("dmg-" + key).value = DEFAULTS[key];
+    updateDamage();
+  }
+  function updateDamage(){
+    let invalid = false;
+    function number(id){
+      const raw = el(id).value.trim();
+      const n = Number(raw);
+      if (raw === "" || !Number.isFinite(n) || n < 0) invalid = true;
+      return n;
+    }
+    const atk = number("dmg-atk"), skill = number("dmg-skill"), defBreak = number("dmg-defbreak"), pmBreak = number("dmg-pmbreak");
+    const dmgUp = number("dmg-up"), critUp = number("dmg-critup"), def = number("dmg-def"), pmDef = number("dmg-pmdef");
+    const dmgRes = number("dmg-res"), critRes = number("dmg-critres");
+    const atkLevel = el("dmg-atk-level").value, defLevel = el("dmg-def-level").value;
+    const type = el("dmg-type").value;
+    const magical = type === "magic";
+    el("dmg-pmdef-label").textContent = magical ? "魔法防御力" : "物理防御力";
+    el("dmg-pmkeep-label").textContent = magical ? "魔法防御后保留比例" : "物理防御后保留比例";
+    const error = el("dmg-error");
+    const fillEmpty = message => {
+      error.textContent = message;
+      el("dmg-final").textContent = "—";
+      for (const id of ["dmg-defkeep","dmg-pmkeep","dmg-base","dmg-mod","dmg-critmult"]) el(id).textContent = "—";
+    };
+    if (invalid || !LEVELS[atkLevel] || !LEVELS[defLevel]) {
+      fillEmpty(invalid ? "请输入不小于 0 的有效数值；等级请从下拉框选择。" : "等级不在常数表内。");
+      return;
+    }
+    const a = LEVELS[atkLevel], d = LEVELS[defLevel];
+    const effectiveDef = def * a.defBreak / (defBreak + a.defBreak);
+    const defKeep = d.def / (effectiveDef + d.def);
+    const pmConstant = magical ? d.mdef : d.pdef;
+    const effectivePm = pmDef * a.pmBreak / (pmBreak + a.pmBreak);
+    const pmKeep = pmConstant / (effectivePm + pmConstant);
+    const affinity = Number(el("dmg-affinity").value) || 0;
+    const crit = el("dmg-crit").checked;
+    const base = atk * (skill / 100) * defKeep * pmKeep;
+    const modifier = 1 + affinity + dmgUp / 100 - dmgRes / 100;
+    const critMult = crit ? Math.max(1, 1.5 + critUp / 100 - critRes / 100) : 1;
+    const rawFinal = base * modifier * critMult;
+    if (!Number.isFinite(rawFinal) || !Number.isFinite(base) || !Number.isFinite(modifier) || !Number.isFinite(critMult)) {
+      fillEmpty("数值过大，无法计算。");
+      return;
+    }
+    const finalValue = Math.max(0, Math.floor(rawFinal));
+    error.textContent = "";
+    el("dmg-final").textContent = fmt(finalValue, 0);
+    el("dmg-defkeep").textContent = pct(defKeep);
+    el("dmg-pmkeep").textContent = pct(pmKeep);
+    el("dmg-base").textContent = fmt(base, 4);
+    el("dmg-mod").textContent = "× " + fmt(modifier, 4);
+    el("dmg-critmult").textContent = crit ? "× " + fmt(critMult, 4) : "未暴击（× 1）";
+  }
+  calc.addEventListener("input", updateDamage);
+  calc.addEventListener("change", updateDamage);
+  el("dmg-reset").addEventListener("click", resetDamage);
+  resetDamage();
+})();
+
+function toggleSide(force){
+  const s = document.getElementById("side");
+  const m = document.getElementById("side-mask");
+  const open = typeof force === "boolean" ? force : !s.classList.contains("open");
+  s.classList.toggle("open", open);
+  if (m){
+    const isM = window.matchMedia("(max-width: 768px)").matches;
+    m.classList.toggle("show", open && isM);
+  }
+  document.body.classList.toggle("side-collapsed", !open);
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") toggleSide(false);
+});
+
+(function initLocalToc(){
+  const links = Array.from(document.querySelectorAll(".local-toc a"));
+  const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+  if (!links.length || !sections.length) return;
+  let scheduled = false;
+  function apply(){
+    scheduled = false;
+    let current = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= 135) current = section;
+    }
+    for (const link of links) {
+      const on = link.getAttribute("href") === "#" + current.id;
+      link.classList.toggle("active", on);
+      if (on) link.setAttribute("aria-current", "location"); else link.removeAttribute("aria-current");
+    }
+  }
+  function request(){
+    if (scheduled) return;
+    scheduled = true;
+    window.requestAnimationFrame(apply);
+  }
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+  apply();
+})();
+
+toggleSide(window.matchMedia("(min-width: 769px)").matches);
+</script>
+<script>
+// 快速播放（迷你播放器）
+(function(){
+  var audio = null, tracks = [], idx = 0;
+  function el(id){ return document.getElementById(id); }
+  function loadTracks(){
+    if (tracks.length) return Promise.resolve();
+    return fetch("data/music.json").then(function(r){ return r.json(); }).then(function(d){
+      tracks = (Array.isArray(d) ? d : (d && d.tracks)) || [];
+    }).catch(function(){});
+  }
+  function play(i){
+    return loadTracks().then(function(){
+      if (!tracks.length) return;
+      idx = ((i || 0) + tracks.length) % tracks.length;
+      var t = tracks[idx];
+      if (!audio){
+        audio = new Audio();
+        audio.onended = function(){ play(idx + 1); };
+      }
+      audio.src = t.src;
+      el("mm-mini-title").textContent = t.title || "—";
+      var mm = el("mm-mini"); if (mm) mm.style.display = "flex";
+      audio.play();
+      var tg = el("mm-mini-toggle"); if (tg) tg.textContent = "⏸";
+    });
+  }
+  function toggle(){
+    if (!audio || !audio.src){ play(0); return; }
+    if (audio.paused){ audio.play(); el("mm-mini-toggle").textContent = "⏸"; }
+    else { audio.pause(); el("mm-mini-toggle").textContent = "▶"; }
+  }
+  function closeMini(){
+    if (audio){ audio.pause(); audio = null; }
+    var mm = el("mm-mini"); if (mm) mm.style.display = "none";
+  }
+  window.MMPlayer = { startFirst: function(){ play(0); }, play: play, close: closeMini, toggle: toggle };
+  document.getElementById("mm-mini-toggle").addEventListener("click", toggle);
+  document.getElementById("mm-mini-close").addEventListener("click", closeMini);
+})();
+</script>
+</body>
+</html>
