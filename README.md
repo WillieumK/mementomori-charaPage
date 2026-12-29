@@ -8,7 +8,7 @@
 
 | 页面 | 内容 |
 | --- | --- |
-| [index.html](index.html) | 巅峰使用率统计（18%+ / 13%+ / 3%+ 分组）与 MMT 卡池总览/属性限定记录 |
+| [index.html](index.html) | 巅峰使用率统计（18%+ / 13%+ / 3%+ 分组）、MMT 卡池总览/当前卡池秘仪/属性限定记录 |
 | [monsters.html](monsters.html) | 推图推关怪物数值查询（主线 Quest 12 章 + 塔 Tower 5 座） |
 | [openpvp.html](openpvp.html) | 竞技场与巅峰排名、队伍出场统计、玩家过滤、点角色查看数值/技能/装备/圣装/魔装/符石 |
 | [skill.html](skill.html) | 角色技能、秘仪、专武与初始数值面板 |
@@ -33,7 +33,7 @@
 ## 数据更新与部署
 
 - [.github/workflows/fetch.yml](.github/workflows/fetch.yml)：每天北京时间 4 / 10 / 16 / 22 点（UTC 20 / 02 / 08 / 14 点）以及 push 到 `main` 时运行；抓取 Google Sheets 卡池表/使用率表、官方主数据并压缩为 `data/` 下的 JSON，运行 [skill_gen.py](skill_gen.py) 与 [pools_gen.py](pools_gen.py)，提交数据缓存并部署到 GitHub Pages。
-- 首页“MMT 卡池 · 最新总览”中的新角色 / 新复刻 / 新星辰使用 [data/current_pools.json](data/current_pools.json)（由 [pools_gen.py](pools_gen.py) 按 MementoPPT 相同规则从官方 MasterData 生成），避免旧表格漏掉星辰池角色或名字缺字符。
+- 首页“MMT 卡池 · 最新总览”中的新角色 / 新复刻 / 新星辰使用 [data/current_pools.json](data/current_pools.json)，其后的“当前卡池秘仪”使用 [data/current_collections.json](data/current_collections.json)（均由 [pools_gen.py](pools_gen.py) 按 MementoPPT / 秘仪属性表相同规则从官方 MasterData 生成），避免旧表格漏掉星辰池角色或名字缺字符；页面显示的角色名以卡-0 表格为准。
 - [.github/workflows/music.yml](.github/workflows/music.yml)：每 6 小时更新一次曲库，写入 [data/music.json](data/music.json)。
 - 页面部署在 `gh-pages` 分支；`.nojekyll` 用于关闭 Jekyll 处理。
 - 旧预览截图已清理；后续如需本地预览，可重新生成到 `previews/`（已在 `.gitignore` 中忽略，不上传 GitHub）。
@@ -66,10 +66,11 @@ mmtm-0-Page-main/
 ├─ bili-icon.svg              右上角 B 站图标
 ├─ qq-icon.svg                右上角 QQ 图标
 ├─ skill_gen.py               读取本地 MasterData 生成 data/skill_*.json
-├─ pools_gen.py               从 MasterData 生成首页当前卡池数据
+├─ pools_gen.py               从 MasterData 生成首页当前卡池与秘仪数据
 ├─ data/
 │  ├─ cache_time.json         数据缓存更新时间
 │  ├─ current_pools.json      当前新角色/新复刻/新星辰（官方 MasterData）
+│  ├─ current_collections.json 当前卡池秘仪属性矩阵
 │  ├─ card0.json              MMT 卡池原始表（卡-0）
 │  ├─ char_attr.json          角色属性/系数映射
 │  ├─ usage.json              巅峰使用率数据
@@ -159,6 +160,7 @@ flowchart LR
 | --- | --- | --- |
 | [data/cache_time.json](data/cache_time.json) | 缓存更新时间 | 由 `fetch.yml` 写入，无需手改 |
 | [data/current_pools.json](data/current_pools.json) | 当前新角色/新复刻/新星辰 | 由 `pools_gen.py` 生成（规则同 MementoPPT）；`index.html` 优先读取 |
+| [data/current_collections.json](data/current_collections.json) | 当前卡池秘仪属性矩阵 | 由 `pools_gen.py` 生成（规则同秘仪属性表.py）；`index.html` 读取并按表格角色名显示 |
 | [data/card0.json](data/card0.json) | 卡池原始表 | 由 `fetch.yml` 抓取 Google Sheets；页面读 `DATA_CARD0` |
 | [data/char_attr.json](data/char_attr.json) | 角色属性/系数映射 | 由 `fetch.yml` 生成；页面读 `DATA_CHAR_ATTR` |
 | [data/usage.json](data/usage.json) | 使用率数据 | 由 `fetch.yml` 抓取 Google Sheets；页面读 `DATA_USAGE` |
@@ -186,7 +188,7 @@ flowchart LR
 | [.github/workflows/fetch.yml](.github/workflows/fetch.yml) | 抓取数据、提交缓存并部署 GitHub Pages | `on.schedule` 改定时；按 `name` 分步改各抓取/生成步骤；部署步骤在末尾 |
 | [.github/workflows/music.yml](.github/workflows/music.yml) | 定时更新音乐曲库 | `on.schedule` 改定时；“生成音乐列表”步骤改曲库来源与输出 |
 | [skill_gen.py](skill_gen.py) | 生成 `data/skill_*.json` | 顶部 `MASTER_DIR`/`OUT_DIR`；下方各映射生成函数与输出字段 |
-| [pools_gen.py](pools_gen.py) | 生成 `data/current_pools.json` | 顶部 `MASTER_DIR`/`OUT`；下方新角色、复刻、星辰的筛选与排序规则 |
+| [pools_gen.py](pools_gen.py) | 生成 `data/current_pools.json` 与 `data/current_collections.json` | 顶部 `MASTER_DIR`/`OUT`；下方新角色、复刻、星辰及秘仪属性并集规则 |
 | [tools/build_excl.mjs](tools/build_excl.mjs) | 生成 `data/pvp_excl.json` 的本地工具 | 顶部注释有用法；脚本内是各主数据表到输出字段的映射 |
 | [.gitignore](.gitignore) | Git 忽略规则 | 新增本地临时文件/预览目录时在此追加 |
 | [.nojekyll](.nojekyll) | 关闭 Jekyll 处理 | 空文件，保持存在即可 |
