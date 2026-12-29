@@ -18,6 +18,7 @@ h1 .title-grad{background:linear-gradient(90deg,#f5e6c4,#d9b26a 45%,#a78bfa);-we
 header.top .subtitle{margin:0 0 12px;color:var(--muted);font-size:14px}
 .badge{display:inline-block;padding:5px 12px;border:1px solid rgba(217,178,106,.4);border-radius:999px;color:var(--gold);font-size:12px;background:rgba(217,178,106,.08);margin:3px}
 .toolbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin:0 0 14px;align-items:center}
+.rank-search{margin:0 0 10px}
 .toolbar .search{display:flex;align-items:center;gap:6px;background:#1c1730;border:1px solid var(--panel-border);border-radius:999px;padding:4px 14px}
 .toolbar .search input{background:transparent;border:none;outline:none;color:var(--text);font-size:13px;width:170px}
 .toolbar .search .sicon{color:var(--muted);font-size:13px}
@@ -54,7 +55,7 @@ tbody tr:hover{background:rgba(124,108,240,.14)}
 .cslot img{width:48px;height:48px;border-radius:9px;border:1px solid var(--panel-border);background:rgba(255,255,255,.06);object-fit:cover;display:block;margin:0 auto}
 .cslot:hover img{outline:1px solid var(--gold)}
 .cslot .clv{color:var(--muted);font-size:10px;margin-top:2px}
-.cslot .cname{display:none}
+.cslot .cname{display:block;color:var(--muted);font-size:10px;line-height:1.25;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .prow{cursor:pointer}
 .loading,.error{color:var(--muted);padding:30px;text-align:center}
 .error{color:#ff9d9d}
@@ -395,7 +396,6 @@ body:not(.side-collapsed) .side-open{display:none}
   </header>
 
   <div class="toolbar">
-    <span class="search"><span class="sicon">🔍</span><input id="q-name" type="text" placeholder="按玩家名过滤…" oninput="renderTable()"></span>
     <button id="btn-preload" onclick="openPreload()">📦 预载资源</button>
     <button id="btn-refresh" onclick="load(true)">🔄 刷新数据</button>
     <button id="btn-manual" onclick="openRefresh()">action刷新</button>
@@ -452,6 +452,9 @@ body:not(.side-collapsed) .side-open{display:none}
 
   <section class="card" id="sec-rank">
     <h2>排名<span class="h2-note" id="res-note"></span></h2>
+    <div class="toolbar rank-search">
+      <span class="search"><span class="sicon">🔍</span><input id="q-name" type="text" placeholder="按玩家名 / 角色名过滤…" oninput="renderTable()"></span>
+    </div>
     <div class="rank-split" id="rank-split">
       <div class="rank-left">
         <div class="table-wrap" id="tbl-res"></div>
@@ -1148,6 +1151,7 @@ function charSlots(pi, list){
     /* 队伍图标统一用立绘卡片（自带 Lv/属性/稀有度星级），不再单独显示等级文字 */
     h += '<span class="cslot" title="' + esc(name || ("角色 " + c.CharacterId)) + '" onclick="event.stopPropagation();openChar(' + pi + ',' + j + ')">'
       + '<img src="' + charaCardUrl(c.CharacterId, c.RarityFlags, c.Level) + '" loading="lazy" onerror="iconOnError(this)" alt="' + esc(c.CharacterId) + '">'
+      + '<span class="cname">' + esc(name || ("角色 " + c.CharacterId)) + "</span>"
       + "</span>";
   });
   return h;
@@ -1161,7 +1165,18 @@ function renderTable(){
   const g = mode === "legend" ? groups[gi] : null;
   const filtered = [];
   lastList.forEach((p, i) => {
-    if (q && String(p.PlayerName || "").toLowerCase().indexOf(q) < 0) return;
+    if (q){
+      const playerMatch = String(p.PlayerName || "").toLowerCase().indexOf(q) >= 0;
+      let charMatch = false;
+      if (!playerMatch){
+        const team = p.UserCharacterInfoList || [];
+        for (let k = 0; k < team.length; k++){
+          const cm = P.char && P.char[String(team[k].CharacterId)];
+          if (cm && String(cm.n || "").toLowerCase().indexOf(q) >= 0){ charMatch = true; break; }
+        }
+      }
+      if (!playerMatch && !charMatch) return;
+    }
     filtered.push({ p, i });
   });
   let body = "";
@@ -1188,7 +1203,7 @@ function renderTable(){
       + "</tr>";
   });
   el.innerHTML = '<table><thead><tr><th>排名</th><th>玩家</th><th>队伍（点角色看详情）</th></tr></thead><tbody>'
-    + (body || '<tr><td colspan="3" style="color:var(--muted)">无匹配玩家</td></tr>')
+    + (body || '<tr><td colspan="3" style="color:var(--muted)">无匹配玩家或角色</td></tr>')
     + "</tbody></table>";
   syncRowMark();
 }
