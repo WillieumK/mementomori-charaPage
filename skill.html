@@ -359,7 +359,12 @@ async function load(force){
     buildRarityOptions();
     renderGrid();
     if (selChar && S.chars[selChar]) renderAll();
-    else selectChar(Object.keys(S.chars)[0]);
+    else {
+      /* 默认显示最新新增角色（角色编号最大的新角色） */
+      const ids = Object.keys(S.chars);
+      const newest = ids.reduce((a, b) => Number(b) > Number(a) ? b : a, ids[0]);
+      selectChar(newest);
+    }
   }catch(e){
     grid.innerHTML = '<div class="error">❌ 读取数据失败：' + esc(e.message)
       + '<br>请通过 http(s) 访问（如 GitHub Pages 或本地服务器 python -m http.server），不能直接用 file:// 打开。</div>';

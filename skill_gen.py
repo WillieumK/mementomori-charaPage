@@ -82,6 +82,23 @@ def fmt_change(pname, ct, val):
     return "%s +%d\u00d7\u89d2\u8272\u7b49\u7ea7" % (pname, val)  # ×角色等级
 
 
+def valid_text(tmap, key):
+    """取本地化文本；过滤 MasterData 中尚未翻译的 [Key] / * 占位。"""
+    if not key:
+        return ""
+    raw = str(key).strip()
+    if not raw or raw == "*":
+        return ""
+    k = raw.strip("[]")
+    val = tmap.get(k, "")
+    if not isinstance(val, str):
+        return ""
+    s = val.strip()
+    if not s or s == "*" or s == k or s == "[" + k + "]":
+        return ""
+    return val
+
+
 def change_lines(base_list, bat_list):
     out = []
     for info in (base_list or []):
@@ -145,13 +162,13 @@ def main():
         sid = s["Id"]
         d = []
         for info in s.get("ActiveSkillInfos") or []:
-            desc = tmap.get((info.get("DescriptionKey") or "").strip("[]"), "")
+            desc = valid_text(tmap, info.get("DescriptionKey"))
             if desc:
                 d.append([info.get("CharacterLevel", 0), desc])
         if not d:
             continue
         skill_map["a_%d" % sid] = {
-            "n": tmap.get((s.get("NameKey") or "").strip("[]"), s.get("Memo") or ("技能%d" % sid)),
+            "n": valid_text(tmap, s.get("NameKey")) or ("技能%d" % sid),
             "cd": s.get("SkillMaxCoolTime", 0),
             "d": d,
         }
@@ -161,7 +178,7 @@ def main():
         d = []
         cd = 0
         for info in s.get("PassiveSkillInfos") or []:
-            desc = tmap.get((info.get("DescriptionKey") or "").strip("[]"), "")
+            desc = valid_text(tmap, info.get("DescriptionKey"))
             subs = info.get("PassiveSubSetSkillInfos") or []
             if subs and not cd:
                 cd = subs[0].get("SkillMaxCoolTime", 0)
@@ -170,7 +187,7 @@ def main():
         if not d:
             continue
         skill_map["p_%d" % sid] = {
-            "n": tmap.get((s.get("NameKey") or "").strip("[]"), s.get("Memo") or ("技能%d" % sid)),
+            "n": valid_text(tmap, s.get("NameKey")) or ("技能%d" % sid),
             "cd": cd,
             "d": d,
         }
