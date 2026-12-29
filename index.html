@@ -283,25 +283,25 @@ section[id]{scroll-margin-top:16px}
   <div class="side-head"><div class="side-title"><span class="cyl"></span>MementoMori 数据</div><button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏" aria-label="收起侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button></div>
   <button type="button" class="side-theme" id="theme-toggle" title="切换风格（当前：苍林琥珀）" aria-label="切换风格，当前：苍林琥珀"><span class="side-theme-label">风格</span><span class="side-theme-name">苍林琥珀</span><span class="side-theme-icon" aria-hidden="true">⟳</span></button>
   <div class="side-divider" aria-hidden="true"></div>
-  <a class="side-link" href="index.html#sec-usage">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
-  <a class="side-link" href="index.html#sec-overview">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
-  <a class="side-link" href="index.html#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
-  <a class="side-link" href="monsters.html">怪物数值查询<span class="sub">主线 Quest / 塔 Tower</span></a>
-  <a class="side-link" href="openpvp.html">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
-  <a class="side-link" href="skill.html">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
+  <a class="side-link" data-section="sec-usage" href="index?page=1">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
+  <a class="side-link" data-section="sec-overview" href="index?page=2">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
+  <a class="side-link" data-section="sec-elements" href="index?page=2#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
+  <a class="side-link" href="monsters">怪物数值查询<span class="sub">主线 Quest / 塔 Tower</span></a>
+  <a class="side-link" href="openpvp">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
+  <a class="side-link" href="skill">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
   <div class="side-battle-group">
     <button type="button" class="side-link side-battle-toggle" aria-expanded="false" aria-controls="side-battle-toc" title="展开战斗目录">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></button>
     <div class="side-submenu-links" id="side-battle-toc" hidden>
-      <a href="battle.html#bm-order">行动顺序</a>
-      <a href="battle.html#bm-damage">伤害</a>
-      <a href="battle.html#bm-hit">命中与暴击</a>
-      <a href="battle.html#bm-debuff">弱化效果的赋予</a>
-      <a href="battle.html#bm-target">随机攻击的选中倾向</a>
-      <a href="battle.html#bm-constants">各等级常数</a>
+      <a href="battle#bm-order">行动顺序</a>
+      <a href="battle#bm-damage">伤害</a>
+      <a href="battle#bm-hit">命中与暴击</a>
+      <a href="battle#bm-debuff">弱化效果的赋予</a>
+      <a href="battle#bm-target">随机攻击的选中倾向</a>
+      <a href="battle#bm-constants">各等级常数</a>
     </div>
   </div>
   <div class="side-split">
-    <a class="side-link" href="art.html" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室<span class="sub">完整播放器页</span></a>
+    <a class="side-link" href="art" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室<span class="sub">完整播放器页</span></a>
     <button type="button" class="side-link side-quick" onclick="MMPlayer.startFirst()" title="在当前页打开迷你播放器，播放第一首">▶ 快速播放<span class="sub">顶栏小播放器</span></button>
   </div>
 </nav>
@@ -684,14 +684,41 @@ function toggleSide(force){
   }
   document.body.classList.toggle("side-collapsed", !open);
 }
+function indexPageNumber(){
+  const q = new URLSearchParams(location.search).get("page");
+  const hash = (location.hash || "").replace(/^#/, "");
+  /* 兼容旧的 #sec-overview / #sec-elements 链接 */
+  if (hash === "sec-overview" || hash === "sec-elements") return 2;
+  return q === "2" ? 2 : 1;
+}
+function initIndexPage(){
+  const page = indexPageNumber();
+  const visible = page === 2 ? ["sec-overview", "sec-elements"] : ["sec-usage"];
+  ["sec-usage", "sec-overview", "sec-elements"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = visible.indexOf(id) >= 0 ? "" : "none";
+  });
+  const hash = (location.hash || "").replace(/^#/, "");
+  const activeId = page === 2 ? (hash === "sec-elements" ? "sec-elements" : "sec-overview") : "sec-usage";
+  document.querySelectorAll(".side a.side-link[data-section]").forEach(a => {
+    a.classList.toggle("active", a.dataset.section === activeId);
+  });
+  if (hash === "sec-overview" || hash === "sec-elements"){
+    const target = document.getElementById(hash);
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+  }
+}
 function initScrollSpy(){
-  const targets = ["sec-usage", "sec-overview", "sec-elements"];
+  const targets = ["sec-usage", "sec-overview", "sec-elements"].filter(id => {
+    const el = document.getElementById(id);
+    return el && el.style.display !== "none";
+  });
   const links = document.querySelectorAll(".side a.side-link");
   const spy = new IntersectionObserver(entries => {
     entries.forEach(en => {
       if (en.isIntersecting){
         const id = en.target.id;
-        links.forEach(a => a.classList.toggle("active", a.getAttribute("href").indexOf("#" + id) >= 0));
+        links.forEach(a => a.classList.toggle("active", a.dataset.section === id));
       }
     });
   }, { rootMargin: "-40% 0px -55% 0px" });
@@ -900,6 +927,7 @@ async function loadCacheTime(){
 loadCacheTime();
 detectDevice();
 toggleSide(window.matchMedia("(min-width: 769px)").matches);
+initIndexPage();
 initScrollSpy();
 initAttr();
 load(false);
@@ -986,11 +1014,11 @@ async function waitWorkflowDone(token, timeoutMs){
   </div>
 </div>
 <script src="battle-nav.js"></script>
-<script src="player-bar.js"></script>
+<script src="player-bar.js?v=20261229-id1"></script>
 <div id="mm-mini" style="display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;background:#1c1730;border:1px solid rgba(217,178,106,.45);border-radius:999px;padding:8px 14px;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.55)">
   <span id="mm-mini-title" style="color:var(--gold);font-size:13px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span>
   <button type="button" id="mm-mini-toggle" title="播放/暂停" style="background:linear-gradient(90deg,#7c6cf0,#5b4fd6);color:#fff;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer">▶</button>
-  <a href="art.html" style="color:var(--muted);font-size:12px;text-decoration:none">完整</a>
+  <a href="art" style="color:var(--muted);font-size:12px;text-decoration:none">完整</a>
   <button type="button" id="mm-mini-close" title="关闭" style="background:rgba(255,255,255,.08);color:var(--muted);border:1px solid var(--panel-border);border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:11px">✕</button>
 </div>
 <script>

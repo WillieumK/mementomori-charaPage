@@ -22,6 +22,14 @@
 - 页面大标题贴顶（移动端为避让菜单与右上角图标保留顶部间距；音乐播放中出现迷你顶栏时标题会自动让出高度）。
 - 右上角提供两个小图标：B 站图标在新窗口打开空间「时间轴的交错」；QQ 图标点击复制反馈群号 `794670182` 并弹出提示；鼠标悬浮或键盘聚焦可查看说明。
 
+## 网址规则
+
+- 页面地址不带 `.html`：`/index`、`/monsters`、`/openpvp`、`/skill`、`/art`、`/battle`。
+- 首页分成两页：`/index?page=1` 显示巅峰使用率；`/index?page=2` 显示当期卡池总览与属性轮档记录（属性轮档可用 `/index?page=2#sec-elements` 直达）。根地址 `/` 默认显示 `page=1`。
+- 音乐室曲目使用从 1 开始的序号：`/art?id=1`、`/art?id=2` …… 对应 `data/music.json` 的曲库顺序；旧 `#chrXXXXXX` 链接仍可兼容跳转。无 `id` 时继续上次曲目或默认第 1 首。
+- 战斗机制页章节锚点：`/battle#bm-order`、`#bm-damage`、`#bm-hit`、`#bm-debuff`、`#bm-target`、`#bm-constants`。
+- 本地用 `python -m http.server` 预览时服务器不支持无扩展名映射，可改访问对应 `.html` 文件（带同样的查询参数）测试；GitHub Pages 线上直接使用上面的无 `.html` 地址。
+
 ## 数据更新与部署
 
 - [.github/workflows/fetch.yml](.github/workflows/fetch.yml)：每天北京时间 4 / 10 / 16 / 22 点（UTC 20 / 02 / 08 / 14 点）以及 push 到 `main` 时运行；抓取 Google Sheets 卡池表/使用率表、官方主数据并压缩为 `data/` 下的 JSON，运行 [skill_gen.py](skill_gen.py)，提交数据缓存并部署到 GitHub Pages。
