@@ -273,23 +273,14 @@ section[id]{scroll-margin-top:16px}
 .modal-btns button{background:linear-gradient(90deg,#7c6cf0,#5b4fd6);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
 .modal-btns button.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--panel-border)}
 </style>
-<link rel="stylesheet" href="sidebar-layout.css?v=20261229-sidebar">
+<link rel="stylesheet" href="sidebar-layout.css?v=20261229-card">
 </head>
 <body>
 <div class="side-mask" id="side-mask" onclick="toggleSide(false)"></div>
 <nav class="side" id="side">
   <div class="side-head">
-    <a class="side-profile" href="https://space.bilibili.com/51251981" target="_blank" rel="noopener noreferrer" title="前往 B 站空间：时间轴的交错" aria-label="打开 B 站空间：时间轴的交错">
-      <span class="side-avatar-wrap"><img class="side-avatar" src="bili-avatar.webp" alt="" width="56" height="56" decoding="async"><span class="side-level" aria-hidden="true">LV6</span></span>
-      <span class="side-profile-copy"><span class="side-profile-name">时间轴的交错</span><span class="side-profile-note">前往 B 站主页 <span aria-hidden="true">↗</span></span></span>
-    </a>
     <button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏">☰</button>
   </div>
-  <a class="side-group" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&amp;k=0JxJhww-hidNTcFVnoXd-Me_24ZoVzT_&amp;authKey=UljeXYoo6eWoCCq2EPu0O9dpQGDybMQZaI2r83JruACC9SbUFnY1OY16N45VyjET&amp;noverify=0&amp;group_code=794670182" target="_blank" rel="noopener noreferrer" title="点击链接加入群聊【珂朵莉&amp;MementoMori】" aria-label="打开 QQ 加群链接：珂朵莉和 MementoMori，群号 794670182">
-    <span class="side-group-mark" aria-hidden="true">群</span>
-    <span class="side-group-copy"><span class="side-group-title">珂朵莉&amp;MementoMori</span><span class="side-group-note">点击加入群聊 · 群 794670182</span></span>
-    <span class="side-group-arrow" aria-hidden="true">↗</span>
-  </a>
   <a class="side-link" href="index.html#sec-usage">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
   <a class="side-link" href="index.html#sec-overview">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
   <a class="side-link" href="index.html#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
@@ -311,6 +302,15 @@ section[id]{scroll-margin-top:16px}
     <a class="side-link" href="art.html" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室<span class="sub">完整播放器页</span></a>
     <button type="button" class="side-link side-quick" onclick="MMPlayer.startFirst()" title="在当前页打开迷你播放器，播放第一首">▶ 快速播放<span class="sub">顶栏小播放器</span></button>
   </div>
+  <section class="side-card" aria-label="站长 B 站与 QQ 群">
+    <p class="side-card-title">时间轴的交错</p>
+    <a class="side-card-photo" href="https://space.bilibili.com/51251981" target="_blank" rel="noopener noreferrer" title="前往 B 站空间：时间轴的交错" aria-label="打开 B 站空间：时间轴的交错"><img src="bili-avatar.webp" alt="" width="604" height="606" loading="lazy" decoding="async"></a>
+    <div class="side-card-socials">
+      <a class="side-card-social" href="https://space.bilibili.com/51251981" target="_blank" rel="noopener noreferrer" title="前往 B 站空间：时间轴的交错" aria-label="打开 B 站空间：时间轴的交错"><img src="bili-icon.svg" alt="" width="30" height="30" decoding="async"></a>
+      <a class="side-card-social" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&amp;k=0JxJhww-hidNTcFVnoXd-Me_24ZoVzT_&amp;authKey=UljeXYoo6eWoCCq2EPu0O9dpQGDybMQZaI2r83JruACC9SbUFnY1OY16N45VyjET&amp;noverify=0&amp;group_code=794670182" target="_blank" rel="noopener noreferrer" title="点击链接加入群聊【珂朵莉&amp;MementoMori】" aria-label="打开 QQ 加群链接：珂朵莉和 MementoMori，群号 794670182"><img src="qq-icon.svg" alt="" width="30" height="30" decoding="async"></a>
+    </div>
+    <p class="side-card-group">mmtm群:794670182</p>
+  </section>
 </nav>
 <button class="side-open" id="side-open" onclick="toggleSide()">☰</button>
 
