@@ -107,13 +107,10 @@ section.card.collapsed h2{margin-bottom:0}
 .side .side-link .sub{display:block;font-size:11px;color:#fff;margin-top:2px}
 .side .side-link .side-ico{width:20px;height:20px;border-radius:4px;vertical-align:-4px;margin-right:6px}
 .side-battle-group{margin-bottom:8px}
-.side-battle-row{position:relative}
-.side-battle-row>.side-link{margin-bottom:0;padding-right:48px}
-.side-sub-toggle{position:absolute;top:50%;right:8px;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--gold);background:transparent;border:0;border-radius:8px;cursor:pointer;transform:translateY(-50%)}
-.side-sub-toggle:hover{background:rgba(255,255,255,.10)}
-.side-sub-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.side-sub-toggle::before{content:"";display:block;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s ease}
-.side-sub-toggle[aria-expanded="true"]::before{transform:translateY(2px) rotate(225deg)}
+.side .side-battle-toggle{position:relative;width:100%;margin-bottom:0;padding-right:46px;border:0;font-family:inherit;text-align:left;cursor:pointer}
+.side .side-battle-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.side .side-battle-toggle::after{content:"";position:absolute;top:50%;right:19px;width:7px;height:7px;margin-top:-4px;border-right:1.6px solid var(--gold);border-bottom:1.6px solid var(--gold);transform:rotate(45deg);transition:transform .18s ease}
+.side .side-battle-toggle[aria-expanded="true"]::after{transform:rotate(225deg)}
 .side .side-submenu-links{display:grid;gap:0;margin:3px 0 2px;padding:0 0 0 42px}
 .side .side-submenu-links[hidden]{display:none}
 .side .side-submenu-links a{display:block;padding:7px 8px 7px 0;color:#b3abbf;font-size:15px;font-weight:400;line-height:1.45;text-decoration:none}
@@ -353,6 +350,7 @@ body:not(.side-collapsed) .side-open{display:none}
 .prow.sel td.rank{box-shadow:inset 3px 0 0 var(--gold)}
 @media (max-width:1180px){#sec-rank.split{margin-left:0;border-radius:16px;padding-left:12px}.rank-side{display:none !important}}
 </style>
+<link rel="stylesheet" href="sidebar-layout.css">
 </head>
 <body>
 <div class="side-mask" id="side-mask" onclick="toggleSide(false)"></div>
@@ -365,10 +363,7 @@ body:not(.side-collapsed) .side-open{display:none}
   <a class="side-link active" href="openpvp.html">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
   <a class="side-link" href="skill.html">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
   <div class="side-battle-group">
-    <div class="side-battle-row">
-      <a class="side-link" href="battle.html">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></a>
-      <button type="button" class="side-sub-toggle" aria-expanded="false" aria-controls="side-battle-toc" aria-label="展开战斗机制与计算式目录" title="展开战斗目录"></button>
-    </div>
+    <button type="button" class="side-link side-battle-toggle" aria-expanded="false" aria-controls="side-battle-toc" title="展开战斗目录">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></button>
     <div class="side-submenu-links" id="side-battle-toc" hidden>
       <a href="battle.html#bm-order">行动顺序</a>
       <a href="battle.html#bm-damage">伤害</a>

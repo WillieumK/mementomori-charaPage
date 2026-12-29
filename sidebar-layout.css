@@ -1,0 +1,23 @@
+/* Desktop: the sidebar and content share one page canvas and one scrollbar. */
+@media (min-width:769px){
+  body{display:flex;align-items:stretch}
+  body:not(.side-collapsed){padding-left:0}
+  body:not(.side-collapsed) .side{
+    position:relative;
+    left:auto;
+    top:auto;
+    bottom:auto;
+    z-index:auto;
+    flex:0 0 345px;
+    width:345px;
+    height:auto;
+    min-height:100vh;
+    transform:none;
+    overflow:visible;
+    background:transparent;
+    border-right:1px solid rgba(255,255,255,.085);
+    box-shadow:none;
+  }
+  body.side-collapsed .side{display:none}
+  body:not(.side-collapsed) .wrap{flex:1 1 0;min-width:0;max-width:none;margin:0}
+}

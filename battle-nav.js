@@ -1,6 +1,6 @@
 (function initBattleSubmenu(){
   "use strict";
-  const buttons = document.querySelectorAll(".side-sub-toggle");
+  const buttons = document.querySelectorAll(".side-battle-toggle");
   for (const button of buttons){
     const id = button.getAttribute("aria-controls");
     const panel = id ? document.getElementById(id) : null;
