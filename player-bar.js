@@ -2,7 +2,7 @@
  * MementoMori 音乐室 · 共享播放器 player-bar.js
  * ----------------------------------------------------------------------------
  * 作用：让音乐在整站各页面之间“接力”播放。
- *   - 在 art.html（含 #player-root 的完整播放器）→ 驱动完整播放器；
+ *   - 在 art 页（含 #player-root 的完整播放器）→ 驱动完整播放器；
  *   - 在其它页面 → 若存在播放会话，在左上角渲染迷你顶栏并自动续播；
  *   - 播放状态（曲库/当前曲/进度/音量/模式）实时写入 localStorage，跳页时带走；
  *   - 顶栏“✕”或播放器“⏹”= 立即停止并清除会话。
@@ -161,8 +161,12 @@ function loadTrack(i, autoplay){
   audio.load();
   renderList();
   if (barEl) refreshBar();
-  if (isArt && t.id){
-    try{ if (location.hash !== "#" + t.id) history.replaceState(null, "", "#" + t.id); }catch(e){}
+  if (isArt){
+    try{
+      var u = new URL(location.href);
+      u.searchParams.set("id", String(idx + 1));
+      history.replaceState(null, "", u.pathname + u.search);
+    }catch(e){}
   }
   if (autoplay !== false) tryPlay();
   saveState();
@@ -282,8 +286,7 @@ function buildBar(){
   refreshBar();
 }
 function goArt(){
-  var t = tracks[idx] || {};
-  location.href = "art.html" + (t.id ? "#" + t.id : "");
+  location.href = "art?id=" + (idx + 1);
 }
 function refreshBar(){
   if (!barEl) return;
@@ -466,7 +469,23 @@ function fetchMusicJson(){
   return musicP;
 }
 
-/* ---------------- hash 联动（art 页内切歌） ---------------- */
+/* ---------------- art 页 ?id=序号（从 1 开始）联动 ---------------- */
+function trackIndexFromUrl(){
+  try{
+    var raw = new URLSearchParams(location.search).get("id");
+    if (raw && /^\d+$/.test(raw)){
+      var n = parseInt(raw, 10);
+      if (n >= 1 && n <= tracks.length) return n - 1;
+    }
+  }catch(e){}
+  /* 兼容旧的 #chrXXXXXX 曲目 id 链接 */
+  var h = (location.hash || "").replace(/^#/, "");
+  if (h){
+    for (var k = 0; k < tracks.length; k++){ if (tracks[k].id === h) return k; }
+  }
+  return -1;
+}
+/* 兼容旧 hash 链接，切歌后地址会改写成 ?id=序号 */
 window.addEventListener("hashchange", function(){
   if (!isArt) return;
   var h = (location.hash || "").replace(/^#/, "");
@@ -496,8 +515,10 @@ function init(){
     document.getElementById("btn-mode").textContent = mode === "loop" ? "🔁" : mode === "one" ? "🔂" : "🔀";
     document.getElementById("volume").value = Math.round(vol * 100);
   }
+  var urlIdx = isArt ? trackIndexFromUrl() : -1;
   if (hasSession){
     if (!isArt) buildBar();
+    if (isArt && urlIdx >= 0) idx = urlIdx;
     loadTrack(idx, false);
     if (st.playing) tryPlay();
   }
@@ -506,9 +527,7 @@ function init(){
     if (!hasSession && fetchedTracks && fetchedTracks.length) tracks = fetchedTracks;
     if (isArt && !hasSession && !audio.src){
       renderList();
-      var h = (location.hash || "").replace(/^#/, "");
-      var i = -1;
-      for (var k = 0; k < tracks.length; k++){ if (tracks[k].id === h){ i = k; break; } }
+      var i = trackIndexFromUrl();
       if (i >= 0) idx = i;
       loadTrack(idx, false);
       tryPlay(); /* 首次进入尝试自动播放；被浏览器拦截则等用户手势 */

@@ -471,12 +471,12 @@ footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
   <div class="side-head"><div class="side-title"><span class="cyl"></span>MementoMori 数据</div><button type="button" class="side-close" onclick="toggleSide(false)" title="收起侧栏" aria-label="收起侧栏"><span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button></div>
   <button type="button" class="side-theme" id="theme-toggle" title="切换风格（当前：苍林琥珀）" aria-label="切换风格，当前：苍林琥珀"><span class="side-theme-label">风格</span><span class="side-theme-name">苍林琥珀</span><span class="side-theme-icon" aria-hidden="true">⟳</span></button>
   <div class="side-divider" aria-hidden="true"></div>
-  <a class="side-link" href="index.html#sec-usage">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
-  <a class="side-link" href="index.html#sec-overview">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
-  <a class="side-link" href="index.html#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
-  <a class="side-link" href="monsters.html">怪物数值查询<span class="sub">主线 Quest / 塔 Tower</span></a>
-  <a class="side-link" href="openpvp.html">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
-  <a class="side-link" href="skill.html">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
+  <a class="side-link" href="index?page=1">巅峰使用率<span class="sub">18%+ / 13%+ / 3%+ 分组</span></a>
+  <a class="side-link" href="index?page=2">当期卡池记录<span class="sub">新角色 · 新复刻 · 新星辰</span></a>
+  <a class="side-link" href="index?page=2#sec-elements">属性轮档记录<span class="sub">天光 · 幽冥 · 忧蓝 · 业红 · 苍翠 · 流金</span></a>
+  <a class="side-link" href="monsters">怪物数值查询<span class="sub">主线 Quest / 塔 Tower</span></a>
+  <a class="side-link" href="openpvp">竞技场与巅峰详情<span class="sub">Arena / Legend 排名 · 队伍角色数值与装备</span></a>
+  <a class="side-link" href="skill">角色技能页<span class="sub">技能 · 秘仪 · 专武 · 数值</span></a>
   <div class="side-battle-group">
     <button type="button" class="side-link side-battle-toggle active" aria-expanded="true" aria-controls="side-battle-toc" title="收起战斗目录">战斗机制与计算式<span class="sub">行动顺序 · 伤害 · 命中 · 弱化</span></button>
     <div class="side-submenu-links" id="side-battle-toc">
@@ -489,7 +489,7 @@ footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
     </div>
   </div>
   <div class="side-split">
-    <a class="side-link" href="art.html" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室<span class="sub">完整播放器页</span></a>
+    <a class="side-link" href="art" title="进入完整音乐室"><img class="side-ico" src="icon.png" alt="">音乐室<span class="sub">完整播放器页</span></a>
     <button type="button" class="side-link side-quick" onclick="MMPlayer.startFirst()" title="在当前页打开迷你播放器，播放第一首">▶ 快速播放<span class="sub">顶栏小播放器</span></button>
   </div>
 </nav>
@@ -787,16 +787,16 @@ footer a:hover{color:#e7ddfc;border-bottom-color:#e7ddfc}
 
   <footer>
     <div class="foot-note">公式、示例与常数依据玉dev的<a href="https://tamamo.dev/BattleMechanics" target="_blank" rel="noopener">《战斗机制与计算式》</a>中文重述；原文与数据版权归原作者所有。非官方资料，实际结算以游戏内为准。</div>
-    <div>站内页面：<a href="index.html">使用率</a> · <a href="monsters.html">怪物</a> · <a href="openpvp.html">竞技场与巅峰</a> · <a href="skill.html">角色技能</a> · <a href="art.html">音乐室</a></div>
+    <div>站内页面：<a href="index?page=1">使用率</a> · <a href="monsters">怪物</a> · <a href="openpvp">竞技场与巅峰</a> · <a href="skill">角色技能</a> · <a href="art">音乐室</a></div>
   </footer>
 </div>
 
 <script src="battle-nav.js"></script>
-<script src="player-bar.js"></script>
+<script src="player-bar.js?v=20261229-id1"></script>
 <div id="mm-mini" style="display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;background:#1c1730;border:1px solid rgba(217,178,106,.45);border-radius:999px;padding:8px 14px;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.55)">
   <span id="mm-mini-title" style="color:var(--gold);font-size:13px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span>
   <button type="button" id="mm-mini-toggle" title="播放/暂停" style="background:linear-gradient(90deg,#7c6cf0,#5b4fd6);color:#fff;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer">▶</button>
-  <a href="art.html" style="color:var(--muted);font-size:12px;text-decoration:none">完整</a>
+  <a href="art" style="color:var(--muted);font-size:12px;text-decoration:none">完整</a>
   <button type="button" id="mm-mini-close" title="关闭" style="background:rgba(255,255,255,.08);color:var(--muted);border:1px solid var(--panel-border);border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:11px">✕</button>
 </div>
 <script>
