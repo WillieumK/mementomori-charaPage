@@ -56,12 +56,14 @@
 .menu-bars{display:flex;flex-direction:column;justify-content:center;gap:4px;width:18px;height:14px}
 .menu-bars>span{display:block;width:100%;height:2px;border-radius:2px;background:currentColor}
 
-/* 侧栏独立于正文滚动；内容超长时内部滚动，滚动条轨道和两端按钮透明/隐藏 */
-.side{scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb,99,217,155),.32) transparent;-ms-overflow-style:none}
+/* 侧栏独立于正文滚动；内容超长时内部滚动，滚动条默认隐形，鼠标悬浮侧栏才显示 */
+.side{scrollbar-width:thin;scrollbar-color:transparent transparent;-ms-overflow-style:none}
+.side:hover{scrollbar-color:rgba(var(--accent-rgb,99,217,155),.45) transparent}
 .side::-webkit-scrollbar{width:6px;height:6px;background:transparent}
 .side::-webkit-scrollbar-track,.side::-webkit-scrollbar-corner{background:transparent;border:0}
-.side::-webkit-scrollbar-thumb{background:rgba(var(--accent-rgb,99,217,155),.32);border:0;border-radius:999px}
-.side::-webkit-scrollbar-thumb:hover{background:rgba(var(--accent-rgb,99,217,155),.5)}
+.side::-webkit-scrollbar-thumb{background:transparent;border:0;border-radius:999px}
+.side:hover::-webkit-scrollbar-thumb{background:rgba(var(--accent-rgb,99,217,155),.45)}
+.side::-webkit-scrollbar-thumb:hover{background:rgba(var(--accent-rgb,99,217,155),.62)}
 .side::-webkit-scrollbar-button{display:none;width:0;height:0}
 
 @media (max-width:768px){
