@@ -21,3 +21,29 @@
   body.side-collapsed .side{display:none}
   body:not(.side-collapsed) .wrap{flex:1 1 0;min-width:0;max-width:none;margin:0}
 }
+
+/* Bilibili account header and QQ group entry, shared by every page. */
+.side .side-head{gap:10px;margin:0 0 12px}
+.side .side-profile{display:flex;align-items:center;gap:11px;flex:1 1 auto;min-width:0;padding:2px;color:var(--text);text-decoration:none;border-radius:14px;outline:none}
+.side .side-profile:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.side .side-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.side-avatar-wrap{position:relative;flex:0 0 56px;width:56px;height:56px}
+.side-avatar{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid var(--gold);background:#1c1730;box-shadow:0 0 0 2px rgba(217,178,106,.16),0 5px 14px rgba(0,0,0,.38)}
+.side-level{position:absolute;right:-4px;bottom:-2px;display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:17px;padding:0 5px;border-radius:999px;border:2px solid #120e1e;background:#f3a3d3;color:#351329;font-size:9px;font-weight:800;line-height:1;letter-spacing:.3px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.side-profile-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.side-profile-name{color:#f5f0ff;font-size:16px;font-weight:700;line-height:1.35;letter-spacing:.15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .18s ease}
+.side-profile-note{color:#b9b1ca;font-size:11px;line-height:1.4;white-space:nowrap}
+.side-profile-note span{display:inline-block;color:var(--gold);font-size:11px;line-height:1;transform:translateY(-.5px)}
+.side .side-profile:hover .side-profile-name{color:#fff4d6}
+.side .side-group{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 11px;color:var(--text);text-decoration:none;border:1px solid rgba(217,178,106,.27);border-radius:11px;background:linear-gradient(105deg,rgba(217,178,106,.15),rgba(124,108,240,.11));outline:none;transition:border-color .18s ease,background .18s ease}
+.side .side-group:hover{border-color:rgba(217,178,106,.52);background:linear-gradient(105deg,rgba(217,178,106,.23),rgba(124,108,240,.18))}
+.side .side-group:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.side-group-mark{display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#f1d08d,#c89b4e);color:#1b1322;font-size:16px;font-weight:800;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 8px rgba(0,0,0,.22)}
+.side-group-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.side-group-title{color:#fff8e8;font-size:14px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-group-note{color:#d3c5ac;font-size:11px;line-height:1.4;white-space:nowrap}
+.side-group-arrow{flex:0 0 auto;color:var(--gold);font-size:15px;line-height:1;opacity:.9}
+
+@media (max-width:768px){
+  .side{width:min(345px,88vw)}
+}
